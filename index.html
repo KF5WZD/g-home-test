@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Gill Home Construction</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Selection planner for Gill Home Construction jobs: finishes, order list and sign-off.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#a8341c">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Gill Home">
+<meta property="og:title" content="Gill Home Construction"><meta property="og:description" content="Home selection planner"><meta property="og:image" content="https://kf5wzd.github.io/g-home/icon-512.png">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script>var APP_VERSION="1.4.0",APP_NOTES="New: add the customer’s house plans to a job as PDFs, photos or sketches, and zoom in to read them. Find it on the House screen under Plans.";</script>
+<style>
+@font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url(barlow-latin-400-normal.woff2)}
+@font-face{font-family:Barlow;font-weight:600;font-display:swap;src:url(barlow-latin-600-normal.woff2)}
+@font-face{font-family:"Barlow Semi Condensed";font-weight:700;font-display:swap;src:url(barlow-semi-condensed-latin-700-normal.woff2)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141a1c);--ink:light-dark(#1b2326,#eef2f1);--soft:light-dark(#566267,#a5b1b3);--line:light-dark(#d5dcdd,#354044);--field:light-dark(#f3f6f6,#1f282b);--sky:light-dark(#b9deeb,#1d3f4d);--grass:light-dark(#7fa65a,#3f5c33);--red:light-dark(#a8341c,#f08a70);--onred:light-dark(#fff,#1b0f0b);--ok:light-dark(#1d6480,#83c8e0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,system-ui,sans-serif;font-weight:700;line-height:1.1;margin:0;text-wrap:balance}
+p{margin:0}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+input,select,textarea{width:100%;min-height:44px;padding:9px 12px;border:1px solid var(--line);border-radius:6px;background:var(--field)}
+textarea{resize:vertical;display:block;field-sizing:content}
+:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+.btn{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:6px;background:var(--bg);font-weight:600}
+.btn.main{background:var(--red);color:var(--onred);border-color:var(--red)}
+.w{max-width:1120px;margin:auto;padding-inline:max(16px,3vw)}
+.small{font-size:14px;color:var(--soft)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.brand .w{display:flex;gap:10px;align-items:center;padding-block:8px;font:700 19px "Barlow Semi Condensed",sans-serif}.brand{background:#a8341c;color:#fff}.brand img{border-radius:5px}
+#upd{position:sticky;top:0;z-index:8;background:var(--ink);color:var(--bg)}#upd .w{display:flex;gap:12px;align-items:center;justify-content:space-between;padding-block:10px}#upd .btn{color:var(--ink);flex:none}
+#sug{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:6;background:var(--ink);color:var(--bg);border:0;border-radius:24px;min-height:48px;padding:8px 20px;font-weight:600;box-shadow:0 3px 12px #0005}
+#print{display:none}
+#testtag{margin-left:auto;background:#fff;color:#a8341c;border-radius:5px;padding:2px 10px;font-size:15px}
+.plans{padding-top:6px}.plans h2{font-size:26px;margin-bottom:6px}.plans .lead{max-width:62ch}
+#drop{margin:14px 0 18px;border:2px dashed var(--soft);border-radius:8px;padding:20px 16px;display:grid;gap:12px;justify-items:center;text-align:center}#drop.over{border-color:var(--red);background:var(--field)}
+#pmsg{color:var(--red);font-weight:600;margin:0 0 14px}#pmsg:empty{display:none}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:18px 14px}.pcard{display:grid;gap:7px;align-content:start}
+.pcard .th{border:1px solid var(--line);border-radius:6px;padding:0;background:#fff;aspect-ratio:4/3;overflow:hidden;position:relative;width:100%}.pcard .th img{width:100%;height:100%;object-fit:contain;display:block}.pcard .th span{position:absolute;right:6px;bottom:6px;background:#14191bdd;color:#fff;border-radius:4px;padding:1px 8px;font-size:13px}
+.pcard .nm{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pcard .link{min-height:36px;justify-self:start}
+#pdlg{width:100vw;height:100dvh;max-width:none;max-height:none;border:0;border-radius:0;padding:0;background:#22282a;color:#fff;overflow:hidden}#pdlg[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#ptop{padding:max(10px,env(safe-area-inset-top)) 12px 10px 16px;display:flex;gap:10px;align-items:center;justify-content:space-between}#ptop b{display:block;font-size:17px}#ptop span{font-size:14px;color:#c6cfd1;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pstage{position:relative;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}#pstage .pg{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none}#pstage .tile{position:absolute}#pstage p{padding:30px 20px;text-align:center}
+#pbar{padding:10px 10px max(10px,env(safe-area-inset-bottom));display:flex;gap:6px;justify-content:center;flex-wrap:wrap}#pdlg .btn{background:#3a4346;color:#fff;border-color:#3a4346}#pdlg .btn:disabled{opacity:.4}
+#guide{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;overflow:auto}
+#gpic{background:var(--sky);padding:16px;min-height:210px;display:grid;align-items:center}#gpic>*{pointer-events:none}
+#gpic.photo{padding:0;display:block;min-height:0;position:relative;aspect-ratio:1600/860}#gpic.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .7s}#gpic.photo img.on{opacity:1}
+#gpic .card{background:var(--bg);border-radius:8px;padding:12px 14px;display:grid;gap:10px}#gpic .card b{font-weight:600}#gpic .fld{background:var(--field);border:1px solid var(--line);border-radius:6px;padding:8px 12px}#gpic .ln{display:flex;justify-content:space-between;gap:10px;align-items:center}#gpic .st{border:1px solid var(--ok);color:var(--ok);border-radius:6px;padding:5px 12px;font-weight:600;flex:none}#gpic .cap{font-size:14px;color:var(--soft)}
+#gtxt{padding:18px 20px 6px;min-height:196px}#gtxt h2{font-size:26px;margin:2px 0 8px}#gtxt ul{margin:8px 0 0;padding-left:20px}#gtxt li{margin-bottom:4px}
+#gbar{display:flex;gap:8px;padding:12px 20px 18px;align-items:center;position:sticky;bottom:0;background:var(--bg)}#gbar .link{margin-right:auto}
+@media print{body>*:not(#print){display:none!important}:root{color-scheme:light!important}#print{display:block;font-size:10.5pt;color:#000}#print h1{font-size:20pt}#print h2{font-size:14pt;margin:16pt 0 4pt;break-after:avoid}#print h3{font-size:11pt;margin:8pt 0 3pt;break-after:avoid}#print table{width:99.6%;border-collapse:collapse;table-layout:fixed}#print td,#print th{border:1px solid #888;padding:3pt 5pt;text-align:left;vertical-align:top;overflow-wrap:anywhere}#print tr{break-inside:avoid}#print th:last-child,#print td:last-child{width:52pt}#print .sg{margin-top:22pt;break-inside:avoid}}
+header .w{display:flex;gap:10px;align-items:center;padding-block:10px;flex-wrap:wrap}
+header select{flex:1 1 0;width:0;text-overflow:ellipsis;font:700 20px "Barlow Semi Condensed",sans-serif;background:transparent;border-color:transparent;padding-left:4px}
+#saved{font-size:14px;color:var(--soft);flex:none}
+@media(max-width:600px){header .w{gap:6px}header .btn{padding-inline:10px}#saved{order:9;flex-basis:100%;font-size:13px}#saved:empty{display:none}}
+#saved.bad{color:var(--red);font-weight:600}
+nav{border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+nav .w{display:flex;padding-inline:max(4px,3vw)}
+nav button{flex:1;min-height:48px;border:0;background:none;font-weight:600;font-size:15px;padding:6px 2px;border-bottom:3px solid transparent;color:var(--soft)}
+nav button[aria-current=page]{color:var(--ink);border-color:var(--red)}
+</style>
+<div id="upd" hidden><div class="w"><p><b id="updv"></b> <span id="updn"></span></p><button class="btn" id="updgo">Update now</button></div></div>
+<div class="brand"><div class="w"><img src="icon-192.png" alt="" width="28" height="28">Gill Home Construction<span id="testtag" hidden>Test version</span></div></div>
+<header><div class="w"><select id="job" aria-label="Job"></select><span id="saved" role="status"></span><button class="btn" id="editjob">Edit job</button><button class="btn" id="newjob">New job</button></div></header>
+<nav aria-label="Views"><div class="w" id="nav"></div></nav>
+<style>
+main{min-height:70vh;padding-bottom:96px}
+.scene{background:var(--bg)}
+.scene .w{padding-block:18px 14px}
+.scene h1{font-size:clamp(30px,6vw,46px)}
+.count{font-size:17px;margin-top:4px}
+.seg{display:inline-flex;border:1px solid var(--ink);border-radius:6px;overflow:hidden;margin-top:12px}
+.seg button{min-height:44px;border:0;background:transparent;padding:6px 18px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.shot{position:relative;display:block;max-width:1240px;margin:auto;aspect-ratio:1600/860;background:var(--field) center/cover;overflow:hidden}
+@media(min-width:760px){.shot{width:calc(min(100%,1120px) - 2*max(16px,3vw));border-radius:6px}}
+#gpic .shot{width:100%}
+.shot canvas,.shot img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
+.stage{position:absolute;inset:0;overflow:hidden;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.stage:active{cursor:grabbing}.zoom{position:absolute;inset:0;transform-origin:0 0}
+.shot canvas.pic{opacity:0;transition:opacity .4s}.shot.on canvas.pic{opacity:1}
+.shot canvas.ol{pointer-events:none;opacity:0;transition:opacity .5s}.shot canvas.ol.show{opacity:1;transition:none}
+.shot .full{position:absolute;right:12px;top:12px;min-height:44px;border:0;border-radius:6px;padding:8px 14px;background:#14191bcc;color:#fff;font-weight:600}
+.ctl{position:absolute;bottom:10px;display:flex;gap:6px}.ctl.lt{left:10px}.ctl.rt{left:10px}.ctl.lt~.ctl.rt{left:116px}#fview .ctl.rt{left:auto!important;right:10px}.ctl button{width:44px;height:44px;border:0;border-radius:6px;background:#14191bcc;color:#fff;padding:0;display:grid;place-items:center}.ctl svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.hint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#14191bcc;color:#fff;border-radius:6px;padding:9px 16px;font-weight:600;pointer-events:none;white-space:nowrap;transition:opacity .4s}.hint.gone{opacity:0}
+.shot .wait{position:absolute;left:12px;top:12px;background:#14191bcc;color:#fff;border-radius:6px;padding:6px 12px;font-size:14px}.shot.on .wait{display:none}
+#full{width:100vw;height:100dvh;max-width:none;max-height:none;border:0;border-radius:0;padding:0;background:#0b0d0e;overflow:hidden}
+#fview{position:absolute;inset:0;max-width:none;width:100%!important;margin:0;border-radius:0!important;aspect-ratio:auto;background:none}#fview .zoom{inset:auto;left:50%;top:50%}
+#fview .stage{inset:0;margin:auto;aspect-ratio:1600/860;width:min(100vw,calc(100dvh*1600/860));height:auto;overflow:visible}#fview .zoom{inset:0;left:0;top:0}
+#ftray{position:absolute;left:0;right:0;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 54px);color:#fff;text-align:center}#ftray p{display:inline-block;background:#14191bdd;border-radius:6px;padding:5px 12px;font-weight:600}#ftray div{display:flex;gap:4px;overflow-x:auto;padding:8px 12px;justify-content:safe center}#ftray button{flex:none;width:46px;height:46px;border:0;background:none;padding:4px}#ftray i{display:block;height:100%;border-radius:50%;border:2px solid #fff9}#ftray button[aria-pressed=true] i{box-shadow:0 0 0 3px #fff}
+#fview .ctl{bottom:auto;top:max(12px,env(safe-area-inset-top))}
+#fbar{position:absolute;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:8px}#fbar button{min-height:44px;border:0;border-radius:6px;padding:8px 16px;background:#14191bdd;color:#fff;font-weight:600}#fbar button[aria-pressed=true]{background:#fff;color:#14191b}
+.tray{border-bottom:1px solid var(--line);padding-block:14px 18px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:3px 3px 10px;scrollbar-width:thin}
+.chips button{flex:none;min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:6px 12px;display:flex;gap:8px;align-items:center}
+.chips button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);font-weight:600}
+.dot{width:18px;height:18px;border-radius:50%;border:1px solid var(--soft);flex:none;background:var(--bg)}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}
+.sw{align-items:start}.link,.ord .btn{white-space:nowrap;flex:none}
+.sw button{border:0;background:none;padding:0;font-size:13px;line-height:1.2;text-align:left;min-height:66px}
+.sw i{display:block;height:44px;border-radius:5px;border:1px solid light-dark(#0003,#fff4);margin-bottom:4px}
+.sw button[aria-pressed=true]{font-weight:600}.sw button[aria-pressed=true] i{box-shadow:0 0 0 2px var(--bg),0 0 0 5px var(--red)}
+.trayhead{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:8px}
+.trayhead h2{font-size:20px}
+.link{border:0;background:none;color:var(--red);font-weight:600;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0;text-align:left}
+.sec{padding-top:28px}.sec h2{font-size:26px;margin-bottom:10px}
+.area{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:13px 0;align-items:baseline}
+.area b{font-size:18px;font-weight:600}
+.area .bar{grid-column:1/-1;height:8px;background:var(--field);border-radius:4px;overflow:hidden;display:flex;margin-top:6px}
+.bar i{background:var(--ok);height:100%}.bar i.o{background:var(--ink)}
+.late{color:var(--red);font-weight:600}
+@media(min-width:760px){.areas{display:grid;grid-template-columns:1fr 1fr;column-gap:40px}}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-block:16px 4px}
+.tools #q{grid-column:1/-1}
+@media(min-width:760px){.tools{grid-template-columns:2fr 1.4fr 1fr}.tools #q{grid-column:auto}}
+.ahead{display:grid;gap:12px;padding-block:22px 10px}
+.ahead h1{font-size:clamp(28px,5vw,38px)}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(min-width:760px){.meta{grid-template-columns:220px 260px 1fr;align-items:end}.meta .small{grid-column:auto}}
+.meta>.small{grid-column:1/-1}
+label{display:block;font-size:14px;color:var(--soft)}label>input,label>textarea,label>select{margin-top:3px;font-size:16px;color:var(--ink)}
+.note{background:var(--field);padding:10px 14px;border-radius:6px}
+.grp{font-size:22px;padding-block:22px 6px}
+.item{border-top:1px solid var(--line);padding-block:14px;display:grid;gap:10px}
+.item .top{display:flex;gap:10px;justify-content:space-between;align-items:center}
+.item h3{font:600 17px/1.3 Barlow,sans-serif}
+.item .top select{width:auto;flex:none;font-weight:600;padding-right:8px}
+.item[data-s=decided] .top select{color:var(--ok);border-color:var(--ok)}
+.item[data-s=ordered] .top select{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.item[data-s=na]{opacity:.72}
+.two{display:grid;gap:10px}@media(min-width:760px){.two{grid-template-columns:3fr 2fr}}
+.mini{display:flex;gap:4px;flex-wrap:wrap}.mini button{width:44px;height:44px;border:0;background:none;padding:6px}
+.mini i{display:block;width:32px;height:32px;border-radius:50%;border:1px solid light-dark(#0004,#fff5)}.mini button[aria-pressed=true] i{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--red)}
+.empty{padding:36px 0;color:var(--soft);max-width:56ch}
+.ord{border-top:1px solid var(--line);padding-block:12px;display:flex;gap:14px;justify-content:space-between;align-items:center}
+.ord p{overflow-wrap:anywhere}
+.sup{font-size:20px;padding-block:22px 6px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sign{display:grid;gap:10px;border-top:1px solid var(--line);padding-block:16px}
+@media(min-width:760px){.sign{grid-template-columns:2fr 3fr 1.3fr;align-items:end}}
+.sign h3{font:600 17px/1.3 Barlow,sans-serif}
+dialog{border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:22px;width:min(480px,calc(100vw - 32px))}
+dialog::backdrop{background:#0009}dialog form{display:grid;gap:12px}dialog h2{font-size:26px}
+#toast{position:fixed;left:16px;right:16px;bottom:76px;margin:auto;max-width:440px;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:12px;z-index:9}
+#toast button{border:0;background:none;font-weight:700;text-decoration:underline;min-height:40px}
+</style>
+<main id="main"><div class="w empty">Opening your jobs…</div></main>
+<dialog id="dlg" aria-labelledby="dh"><form id="jf"><h2 id="dh">New job</h2>
+<label>Job name<input id="jname" required maxlength="80"></label>
+<label>Homeowners, separated by commas<input id="jcl" maxlength="160"></label>
+<label>Site address<input id="jad" maxlength="160"></label>
+<label>Builder<input id="jbu" maxlength="80"></label>
+<div class="row"><button class="btn main" id="jsave">Save job</button><button class="btn" type="button" id="jcancel">Cancel</button><button class="link" type="button" id="jdel">Delete this job</button></div></form></dialog>
+<button id="sug">Suggest a change</button>
+<dialog id="sdlg" aria-labelledby="sh"><form id="sf"><h2 id="sh">Suggest a change</h2><p class="small"><span id="swhere"></span>. Your note stays on this device until you send it from the More tab.</p><label>What should change, or what is missing?<textarea id="stext" rows="4" maxlength="2000" required></textarea></label><div class="row"><button class="btn main">Save suggestion</button><button class="btn" type="button" id="scancel">Cancel</button></div></form></dialog>
+<dialog id="guide" aria-labelledby="gh"><div id="gpic" aria-hidden="true"></div><div id="gtxt"></div><div id="gbar"><button class="link" id="gx">Close</button><button class="btn" id="gb">Back</button><button class="btn main" id="gn">Next</button></div></dialog>
+<dialog id="full" aria-label="Full-screen view"><div class="shot" id="fview"></div><div id="ftray" hidden></div><div id="fbar"><button data-f="ext">Outside</button><button data-f="kit">Kitchen</button><button id="fx">Close</button></div></dialog>
+<dialog id="pdlg" aria-label="House plan"><div id="ptop"><div><b id="pttl"></b><span id="psub"></span></div><button class="btn" id="pclose">Close</button></div><div id="pstage"></div><div id="pbar"><button class="btn" id="pprev">Previous</button><button class="btn" id="pnext">Next</button><button class="btn" id="pout" aria-label="Zoom out">−</button><button class="btn" id="pin" aria-label="Zoom in">+</button><button class="btn" id="prot">Rotate</button></div></dialog>
+<input type="file" id="pfile" accept="application/pdf,image/*,.pdf" multiple hidden><input type="file" id="pcam" accept="image/*" capture="environment" hidden>
+<dialog id="idlg" aria-labelledby="ih"><h2 id="ih">Open job file</h2><p id="itext" style="margin:10px 0 16px"></p><div class="row" id="ibtn"></div></dialog>
+<input type="file" id="ifile" accept=".json,application/json" hidden>
+<div id="print"></div>
+<div id="toast" role="status" hidden></div>
+<script src="schedule.js?v=1.0.0"></script>
+<script src="sample.js?v=1.0.0"></script>
+<script src="store.js?v=1.4.0"></script>
+<script src="plans.js?v=1.4.0"></script>
+<script src="render.js?v=1.3.0"></script>
+<script>
+{
+const $=i=>document.getElementById(i), main=$('main');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const hexok=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:'';
+const STAT={open:'Open',decided:'Decided',ordered:'Ordered',na:'N/A'};
+const VIEWS={house:'House',list:'Selections',order:'Orders',sign:'Sign-off',more:'More'};
+// Generic color names, not any manufacturer's range.
+const METAL=[['White','#f4f4f0'],['Galvalume','#b9c0c2'],['Light stone','#d8ceb8'],['Tan','#b89f7c'],['Ash gray','#9aa0a0'],['Charcoal','#474c4f'],['Matte black','#232527'],['Dark bronze','#43362d'],['Burnished slate','#5b5148'],['Barn red','#7e2a20'],['Rust red','#9a4a2f'],['Forest green','#2d4a38'],['Hawaiian blue','#3f6f8c'],['Navy','#263a52']];
+const FIN=[['White','#f4f4f0'],['Black','#232527'],['Dark bronze','#43362d'],['Natural cedar','#b0713e'],['Dark walnut','#5c3d28'],['Barn red','#7e2a20'],['Forest green','#2d4a38'],['Navy','#263a52'],['Gray','#8d9494'],['Clay','#b89f7c']];
+const WALL=[['Bright white','#f7f7f4'],['Warm white','#f1eadc'],['Greige','#cfc6b8'],['Soft gray','#cdd1d1'],['Sage','#a9b59c'],['Pale blue','#c3d3dc'],['Clay','#c79f86'],['Deep green','#34493d'],['Navy','#2b3c54']];
+const CAB=[['White','#f4f4f0'],['Cream','#ece2cc'],['Natural oak','#c39a68'],['Hickory','#a97545'],['Walnut','#5f412c'],['Sage','#8d9c82'],['Forest green','#33493c'],['Navy','#2a3b53'],['Charcoal','#474c4f'],['Black','#26282a']];
+const STONE=[['White quartz','#efefec'],['Marble look','#dedfe0'],['Concrete gray','#a4a6a4'],['Beige granite','#c6b295'],['Brown granite','#7a6250'],['Black granite','#2c2d2f'],['Soapstone','#4c5556'],['Butcher block','#b98550']];
+const FLOOR=[['White oak','#d3b78e'],['Natural hickory','#b5855a'],['Medium brown','#8c6442'],['Dark walnut','#543a29'],['Gray wash','#a9a39a'],['Slate tile','#666c6e'],['Cream tile','#ddd3c0'],['Polished concrete','#a5a7a5']];
+const MET2=[['Stainless','#b9c0c2'],['Black','#232527'],['White','#f4f4f0'],['Brushed brass','#c39a4c'],['Bronze','#5a4433'],['Polished chrome','#d6dcde']];
+const PAL={wall:WALL,ceil:WALL,itrim:WALL,grout:WALL,splash:[...STONE.slice(0,3),['Cream tile','#ece2cc'],['Sage tile','#a3b19a'],['Blue tile','#6d91a5'],['Terracotta','#b8674a'],['Black tile','#2c2d2f']],cab:CAB,island:CAB,ctop:STONE,itop:STONE,floor:FLOOR,pull:MET2,faucet:MET2,pendant:MET2,fridge:MET2,range:MET2,hood:[...MET2.slice(0,3),...CAB.slice(2,7)],column:FIN,pceil:FIN,door:FIN,french:FIN,sdoor:FIN,cport:FIN,pframe:FIN,wframe:FIN,iframe:FIN};
+const SCENE={ext:['roof','siding','trim','door','wframe','column','gutter','down','fascia','drip','pceil','cport','pframe','french','sdoor'],kit:['cab','island','ctop','itop','splash','grout','wall','ceil','floor','itrim','iframe','hood','range','fridge','pendant','pull','faucet']};
+const BYPART=Object.fromEntries(ITEMS.filter(i=>i.part).map(i=>[i.part,i]));
+
+const S={tab:'',plans:[],angle:0,notes:{},jobs:{},items:{},job:null,view:'house',scene:'ext',part:'roof',area:'ext',q:'',stat:'all',ready:false};
+let db=null,offItems=null,stale=false,undoFn=null;
+const pend=new Map(),busy=new Set();
+
+/* ---------- saving: one write at a time per document ---------- */
+function status(t,bad){$('saved').textContent=t;$('saved').className=bad?'bad':''}
+function save(path,data){pend.set(path,data?JSON.parse(JSON.stringify(data)):null);status('Saving…');clearTimeout(save[path]);save[path]=setTimeout(()=>push(path),450)}
+async function push(path,tries=0){
+  if(busy.has(path)||!pend.has(path))return;
+  if(!db){status('Not saved',true);return}
+  const d=pend.get(path);pend.delete(path);busy.add(path);let again=false;
+  try{d?await db.doc(path).set(d):await db.doc(path).delete();busy.delete(path)}
+  catch(e){busy.delete(path);if(!pend.has(path))pend.set(path,d);
+    if(tries<2&&(e.code==='unavailable'||e.code==='resource_exhausted')){setTimeout(()=>push(path,tries+1),900+Math.random()*900);return}
+    status(e.code==='invalid_argument'?'Not saved':'Not saved. This device’s storage is full or blocked',true);return}
+  if(pend.has(path))push(path);else if(!pend.size&&!busy.size)status('Saved')}
+addEventListener('pagehide',()=>[...pend.keys()].forEach(p=>push(p)));
+document.addEventListener('visibilitychange',()=>document.hidden&&[...pend.keys()].forEach(p=>push(p)));
+const flush=()=>[...pend.keys()].forEach(p=>push(p));
+const held=p=>pend.has(p)||busy.has(p);
+
+/* ---------- reading ---------- */
+const J=()=>S.jobs[S.job]||{};
+const get=id=>S.items[id]||{};
+const stat=id=>get(id).status||'open';
+const custom=()=>Object.entries(S.items).filter(([,v])=>v.custom).map(([id,v])=>({id,label:v.custom.label,area:v.custom.area,group:v.custom.group,own:true})).sort((a,b)=>a.id<b.id?-1:1);
+const all=()=>[...ITEMS,...custom()];
+const settled=id=>stat(id)!=='open';
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const day=s=>{const m=/^(\d+)-(\d+)-(\d+)$/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]).toLocaleDateString('en-US',{month:'short',day:'numeric'}):''};
+const A=k=>(J().areas||{})[k]||{};
+function setItem(id,ch){S.items[id]={...get(id),...ch,at:Date.now()};save(`jobs/${S.job}/items/${id}`,S.items[id])}
+function setJob(ch){S.jobs[S.job]={...J(),...ch};save('jobs/'+S.job,S.jobs[S.job])}
+function setArea(k,ch){setJob({areas:{...J().areas,[k]:{...A(k),...ch}}})}
+
+function openJob(id){
+  if(offItems)offItems();offItems=null;S.job=id;S.items={};S.plans=[];pmsg='';loadPlans();S.ready=!db;
+  try{localStorage.setItem(KEY+'-job',id)}catch{}
+  if(db)offItems=db.collection(`jobs/${id}/items`).onSnapshot(s=>{
+    if(S.job!==id)return;const n={};
+    s.docs.forEach(d=>n[d.id]=d.data());
+    for(const k of new Set([...Object.keys(n),...Object.keys(S.items)]))if(held(`jobs/${id}/items/${k}`)){if(S.items[k])n[k]=S.items[k];else delete n[k]}
+    const ch=!S.ready||JSON.stringify(n)!==JSON.stringify(S.items);S.items=n;S.ready=true;if(ch)refresh();
+  },()=>status('Lost connection. Reopen to continue',true));
+  render()}
+// Never rebuild the page under someone who is typing.
+function refresh(){const a=document.activeElement;if(a&&main.contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))stale=true;else render()}
+main.addEventListener('focusout',()=>setTimeout(()=>{if(stale){stale=false;refresh()}},0));
+
+/* ---------- photo views ---------- */
+let checkNow=()=>{};
+const NAMES=new Map(Object.keys(BYPART).map(p=>[p,PAL[p]||METAL]).flatMap(([p,l])=>l.map(([n,c])=>[p+c,n])));
+function choices(k){const o={};for(const p of SCENE[k]){const c=hexok(get(BYPART[p].id).color);if(c)o[p]=[c,kindOf(p,NAMES.get(p+c)||'')]}return o}
+const TURN=`<div class="ctl lt"><button data-v="l" aria-label="Turn left"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button data-v="r" aria-label="Turn right"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>`,ZOOM=`<div class="ctl rt"><button data-v="out" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button data-v="in" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button></div>`;
+const inner=k=>`<div class="stage"><div class="zoom"><canvas class="pic" role="img" aria-label="${k==='kit'?'Kitchen':'Outside of the house'} with the chosen finishes"></canvas><canvas class="ol" aria-hidden="true"></canvas></div></div><span class="wait" role="status">Loading the view…</span>${k==='ext'?TURN:''}${ZOOM}`;
+const shot=k=>`<div class="shot" data-shot="${k}" ${k==='ext'&&S.angle?'':`style="background-image:url(${k==='kit'?'render-kitchen-plain':'house360-plain'}.jpg)"`}>${inner(k)}<button class="full" data-do="full">Full screen</button></div>`;
+let view=null,fview=null,hinted=false;try{hinted=localStorage.getItem(KEY+'-hint')==='1'}catch{}
+function used(){if(hinted)return;hinted=true;try{localStorage.setItem(KEY+'-hint','1')}catch{}document.querySelectorAll('.hint').forEach(x=>x.classList.add('gone'))}
+const viewer=(el,k,more)=>{if(!hinted&&!el.querySelector('.hint'))el.insertAdjacentHTML('beforeend',`<span class="hint">${k==='ext'?'Drag to turn, pinch to zoom':'Pinch to zoom'}</span>`);
+  return new Viewer(el,k,{angle:S.angle,choices:()=>choices(k),onangle:a=>{if(k==='ext')S.angle=a},used,fail:()=>{const w=el.querySelector('.wait');if(w)w.textContent='The view could not load. Check your connection'},...more})};
+function chip(){$('chips')?.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'center'})}
+function showShot(){const el=main.querySelector('.shot[data-shot]');if(!el)return;if(view?.el===el)view.show();else view=viewer(el,el.dataset.shot,{pick:p=>{S.part=p;paint();view.flash(p);chip()}})}
+function ftray(){const it=BYPART[S.part],v=get(it.id);$('ftray').hidden=false;const x=$('ftray').querySelector('div')?.scrollLeft||0;$('ftray').innerHTML=`<p>${esc(short(it.label))}${v.color?': '+esc(NAMES.get(S.part+v.color)||''):''}</p><div role="group" aria-label="Color">${(PAL[S.part]||METAL).map(([n,c])=>`<button data-color="${c}" data-n="${n}" aria-label="${n}" title="${n}" aria-pressed="${v.color===c}"><i style="background:${c}"></i></button>`).join('')}</div>`;$('ftray').querySelector('div').scrollLeft=x}
+/* ---------- house plans ---------- */
+let pmsg='',pbusy='',doc=null,cur=null,pno=1;
+const mb=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+function plansView(){const has=new Set(S.plans.map(p=>p.kind)),want=has.has('set')?[]:['floor','front','back','left','right'].filter(k=>!has.has(k)).map(k=>PLANKIND[k].toLowerCase());
+  return `<div class="w plans"><h2>House plans</h2><p class="lead">Add the customer’s plans as PDFs, photos or sketches. They are kept with this job on this device and are not sent anywhere.</p>
+  <div id="drop">${pbusy?`<p role="status"><b>${esc(pbusy)}</b></p>`:`<div class="row" style="justify-content:center"><button class="btn main" data-pladd="pfile">Add plans</button>${matchMedia('(pointer:coarse)').matches?'<button class="btn" data-pladd="pcam">Take a photo</button>':''}</div>${matchMedia('(pointer:fine)').matches?'<p class="small">Or drag files here</p>':''}`}</div>
+  <p id="pmsg" role="alert">${esc(pmsg)}</p>
+  ${S.plans.length?`<div class="pgrid">${S.plans.map(p=>`<div class="pcard"><button class="th" data-plan="${p.id}" aria-label="Open ${esc(p.name)}"><img src="${/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(p.thumb)?p.thumb:''}" alt="">${p.pages>1?`<span>${+p.pages} pages</span>`:''}</button><select id="pk-${p.id}" data-pk="${p.id}" aria-label="What ${esc(p.name)} shows">${Object.entries(PLANKIND).map(([k,n])=>`<option value="${k}"${k===p.kind?' selected':''}>${n}</option>`).join('')}</select><div class="nm" title="${esc(p.name)}">${esc(p.name)}</div><div class="small">${mb(p.size)}</div><button class="link" data-plrm="${p.id}">Remove</button></div>`).join('')}</div>
+  <p class="small" style="margin-top:20px;max-width:62ch">${want.length?`Not added yet: ${want.join(', ')}. `:''}The Outside view still shows the example house, not these plans.</p>`:'<p class="small">Most helpful: the floor plan, plus a drawing of the front, back and both sides.</p>'}</div>`}
+const onPlans=()=>S.view==='house'&&S.tab==='plans';
+async function loadPlans(){const j=S.job;try{const l=await Plans.list(j);if(S.job!==j)return;S.plans=l}catch{if(S.job!==j)return;S.plans=[];pmsg='This browser is blocking storage, so plans cannot be saved here.'}if(S.view==='house')refresh()}
+async function addPlans(files){files=[...files];if(!files.length||pbusy||!S.job)return;const job=S.job,bad=[];let n=0;pmsg='';navigator.storage?.persist?.().catch(()=>{});
+  for(const f of files){pbusy=files.length>1?`Adding ${++n} of ${files.length}…`:'Adding the plan…';if(onPlans())render();
+    try{if(f.size>Plans.max)throw Error('is over 60 MB. Try a smaller copy');const p=await Plans.make(await f.arrayBuffer(),f.name,job);await Plans.put(p);if(S.job===job)S.plans.push(p)}
+    catch(e){bad.push(`${f.name||'That file'} ${e?.name==='QuotaExceededError'?'did not fit. This device is out of space':/^(is|needs|could) /.test(e?.message)?e.message:'could not be saved'}.`)}}
+  pbusy='';pmsg=bad.join(' ');if(files.length>bad.length)toast(files.length-bad.length===1?'Plan added':`${files.length-bad.length} plans added`);if(onPlans())render()}
+$('pfile').onchange=$('pcam').onchange=e=>{const f=[...e.target.files];e.target.value='';addPlans(f)};
+main.addEventListener('dragover',e=>{if(onPlans()){e.preventDefault();$('drop')?.classList.add('over')}});main.addEventListener('dragleave',()=>$('drop')?.classList.remove('over'));main.addEventListener('drop',e=>{if(onPlans()){e.preventDefault();$('drop')?.classList.remove('over');addPlans(e.dataTransfer.files)}});
+main.addEventListener('change',e=>{const id=e.target.dataset.pk;if(!id)return;const p=S.plans.find(x=>x.id===id);p.kind=e.target.value;Plans.put(p).then(()=>render(),()=>toast('Not saved. This device’s storage is full or blocked'))});
+function dropPlan(id){const p=S.plans.find(x=>x.id===id);Plans.del(id).then(()=>{S.plans=S.plans.filter(x=>x.id!==id);render();toast('Plan removed',()=>{Plans.put(p).then(()=>{if(S.job===p.job)loadPlans()})})},()=>toast('Could not remove it. Try again'))}
+const reader=new PlanReader($('pstage'));
+async function readPlan(id){cur=S.plans.find(p=>p.id===id);if(!cur)return;pno=1;$('pttl').textContent=PLANKIND[cur.kind]||'Plan';$('psub').textContent=cur.name;$('pstage').innerHTML='<p role="status">Opening the plan…</p>';$('pdlg').showModal();const me=cur;
+  try{const d=await Plans.doc(cur);if(cur!==me||!$('pdlg').open){d.close();return}doc=d;await page()}catch(e){const m=document.createElement('p');m.textContent='This plan '+(e.message||'could not be opened')+'.';$('pstage').replaceChildren(m)}}
+async function page(){const many=doc.pages>1;$('pprev').hidden=$('pnext').hidden=!many;$('pprev').disabled=pno<=1;$('pnext').disabled=pno>=doc.pages;$('psub').textContent=(many?`Page ${pno} of ${doc.pages}, `:'')+cur.name;await reader.show(doc,pno,cur.rot||0)}
+$('pprev').onclick=()=>{if(doc&&pno>1){pno--;page()}};$('pnext').onclick=()=>{if(doc&&pno<doc.pages){pno++;page()}};$('pin').onclick=()=>reader.zoom(1.6);$('pout').onclick=()=>reader.zoom(1/1.6);$('pclose').onclick=()=>$('pdlg').close();
+$('prot').onclick=async()=>{if(!doc)return;const p=cur;p.rot=((p.rot||0)+90)%360;await page();try{p.thumb=(await doc.canvas(1,p.rot,520*520,520)).toDataURL('image/jpeg',.8);await Plans.put(p)}catch{}};
+$('pdlg').addEventListener('close',()=>{reader.close();doc?.close();doc=null;cur=null;if(onPlans())render()});
+
+function openFull(k){S.scene=k;$('fbar').querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===k));$('ftray').hidden=true;$('fview').classList.remove('on','zoomed');$('fview').innerHTML=inner(k);if(!$('full').open)$('full').showModal();
+  fview=viewer($('fview'),k,{whole:true,pick:p=>{S.part=p;ftray();fview.flash(p)}})}
+$('ftray').onclick=e=>{const b=e.target.closest('[data-color]');if(!b)return;pick(BYPART[S.part].id,b.dataset.color,b.dataset.n);fview.show();ftray()};
+$('fbar').onclick=e=>{const k=e.target.dataset.f;if(k)openFull(k);if(e.target.id==='fx')$('full').close()};
+$('full').addEventListener('close',()=>{$('fview').innerHTML='';fview=null;if(!SCENE[S.scene].includes(S.part))S.part=SCENE[S.scene][0];render()});
+
+/* ---------- views ---------- */
+const pct=(n,t)=>t?100*n/t:0;
+function areaStats(k){const l=all().filter(i=>i.area===k);return{t:l.length,d:l.filter(i=>settled(i.id)).length,o:l.filter(i=>stat(i.id)==='ordered').length}}
+function dueText(k){const d=A(k).due,s=areaStats(k);if(s.d===s.t)return'All settled';if(!d)return'No due date';return d<today()?`<span class="late">Was due ${day(d)}</span>`:'Due '+day(d)}
+function counts(){const l=all(),d=l.filter(i=>settled(i.id)).length;return{t:l.length,d,toOrder:l.filter(i=>stat(i.id)==='decided').length}}
+function countLine(){const c=counts();return `${c.d} of ${c.t} selections settled, ${c.toOrder} ready to order`}
+function house(){const pl=S.tab==='plans',kit=!pl&&S.scene==='kit',ext=!pl&&!kit;return `
+<div class="scene"><div class="w"><h1>${esc(J().name)}</h1><p class="count" id="count">${countLine()}</p>
+<div class="seg" role="group" aria-label="View"><button data-scene="ext" aria-pressed="${ext}">Outside</button><button data-scene="kit" aria-pressed="${kit}">Kitchen</button><button data-scene="plans" aria-pressed="${pl}">Plans${S.plans.length?` (${S.plans.length})`:''}</button></div></div></div>${pl?plansView():shot(S.scene)}
+${pl?'':`<div class="tray"><div class="w"><div class="chips" id="chips"></div><div id="tray"></div></div></div>
+<div class="w sec"><h2>Selections by area</h2><div class="areas" id="areas"></div></div>`}`}
+function paint(){if(!main.querySelector('.shot'))return;showShot();
+  const x=$('chips').scrollLeft;
+  $('chips').innerHTML=SCENE[S.scene].map(p=>`<button data-part="${p}" aria-pressed="${p===S.part}"><span class="dot" style="background:${hexok(get(BYPART[p].id).color)||'transparent'}"></span>${esc(short(BYPART[p].label))}</button>`).join('');$('chips').scrollLeft=x;
+  const it=BYPART[S.part],v=get(it.id);
+  $('tray').innerHTML=`<div class="trayhead"><div><h2>${esc(it.label)}</h2><p class="small">${v.sel?esc(v.sel):'Pick a color, or tap another part of the picture'}</p></div><button class="link" data-goto="${it.id}">Add details</button></div>
+  <div class="sw">${(PAL[S.part]||METAL).map(([n,c])=>`<button data-color="${c}" data-n="${n}" data-id="${it.id}" aria-pressed="${v.color===c}"><i style="background:${c}"></i>${n}</button>`).join('')}${v.color?`<button data-color="" data-id="${it.id}"><i style="background:linear-gradient(to top right,transparent 48%,var(--red) 48% 52%,transparent 52%)"></i>Clear</button>`:''}</div>
+  <p class="small" style="margin-top:12px">This is a computer rendering of an example house, not the plans for this job. Parts with no color yet show in plain white. Screens vary, so confirm colors against real samples.</p>`;
+  $('count').textContent=countLine();
+  $('areas').innerHTML=SCHEDULE.map(a=>{const s=areaStats(a.k);return `<button class="area" data-area="${a.k}"><b>${a.name}</b><span>${s.d} of ${s.t}</span><span class="small">${dueText(a.k)}</span><span class="bar"><i class="o" style="width:${pct(s.o,s.t)}%"></i><i style="width:${pct(s.d-s.o,s.t)}%"></i></span></button>`}).join('')}
+const short=l=>l.replace(/ (style|material) \/ (finish|color)| \/ (sheen|dining|cooktop)| finish$| color$|Metal |Kitchen (?!\/)| panel| fixtures/g,'').replace(/^./,c=>c.toUpperCase());
+function itemHTML(i){const v=get(i.id),s=stat(i.id);return `<article class="item" data-item="${i.id}" data-s="${s}" id="it-${i.id}"><div class="top"><h3>${esc(i.label.replace(/ 2$/,m=>i.group==='extra'?'':m))}</h3><select id="st-${i.id}" data-f="status" aria-label="Status of ${esc(i.label)}">${Object.entries(STAT).map(([k,n])=>`<option value="${k}"${k===s?' selected':''}>${n}</option>`).join('')}</select></div>
+${s==='na'?'':`<div class="two"><label>Selection / product details<textarea rows="1" id="se-${i.id}" data-f="sel" maxlength="600">${esc(v.sel)}</textarea></label><label>Supplier / notes<textarea rows="1" id="su-${i.id}" data-f="sup" maxlength="600">${esc(v.sup)}</textarea></label></div>
+${i.part?`<div class="mini" role="group" aria-label="Color">${(PAL[i.part]||METAL).map(([n,c])=>`<button data-color="${c}" data-n="${n}" data-id="${i.id}" aria-label="${n}" title="${n}" aria-pressed="${v.color===c}"><i style="background:${c}"></i></button>`).join('')}</div>`:''}`}
+${i.own?`<button class="link" data-rm="${i.id}">Remove this item</button>`:''}</article>`}
+function list(){return `<div class="w"><div class="tools"><input id="q" type="search" placeholder="Search all selections" aria-label="Search all selections" value="${esc(S.q)}"><select id="area" aria-label="Area">${SCHEDULE.map(a=>`<option value="${a.k}"${a.k===S.area?' selected':''}>${a.name}</option>`).join('')}</select><select id="stat" aria-label="Show">${[['all','Show all'],...Object.entries(STAT)].map(([k,n])=>`<option value="${k}"${k===S.stat?' selected':''}>${n}${k==='all'?'':' only'}</option>`).join('')}</select></div><div id="rows"></div></div>`}
+function rows(){const q=S.q.trim().toLowerCase(),L=all(),ok=i=>(S.stat==='all'||stat(i.id)===S.stat)&&(!q||[i.label,get(i.id).sel,get(i.id).sup,SCHEDULE.find(a=>a.k===i.area)?.name].join(' ').toLowerCase().includes(q));
+  const grp=(a,edit)=>a.groups.map(([g,n])=>{const l=L.filter(i=>i.group===g&&ok(i));return l.length||edit?`<h2 class="grp">${n}</h2>${l.map(itemHTML).join('')||'<p class="small">Nothing here with that status.</p>'}${edit?`<button class="link" data-add="${g}" data-ar="${a.k}">Add an item</button>`:''}`:''}).join('');
+  if(q){$('rows').innerHTML=SCHEDULE.map(a=>grp(a)).join('')||'<p class="empty">No selections match that search.</p>';return}
+  const a=SCHEDULE.find(x=>x.k===S.area),m=A(a.k),n=SCHEDULE.indexOf(a),nx=SCHEDULE[n+1],note=a.note||'';
+  $('rows').innerHTML=`<div class="ahead"><h1>${a.name}</h1><div class="meta"><label>Selections due<input type="date" id="due" value="${esc(m.due)}"></label><label>Homeowner initials<input id="ini" maxlength="12" autocomplete="off" value="${esc(m.ini)}"></label><p class="small" id="inistat">${iniText(a.k)}</p></div>${note?`<p class="note">${note}</p>`:''}<label>Notes for this area<textarea rows="1" id="anote" maxlength="1000">${esc(m.note)}</textarea></label></div>${grp(a,1)}${nx?`<p style="padding-top:24px"><button class="btn main" data-area="${nx.k}">Next: ${nx.name}</button></p>`:''}`}
+function iniText(k){const m=A(k);if(!m.ini)return areaStats(k).d+' of '+areaStats(k).t+' settled';
+  const ch=all().filter(i=>i.area===k&&(get(i.id).cat||0)>m.iniAt).length;return `Initialed ${esc(m.ini)} on ${new Date(m.iniAt).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}`+(ch?`. <span class="late">${ch} changed since</span>`:'')}
+function order(){const L=all().filter(i=>stat(i.id)==='decided'),by={};L.forEach(i=>(by[(get(i.id).sup||'').split('\n')[0].trim()||'No supplier yet']??=[]).push(i));
+  const O=all().filter(i=>stat(i.id)==='ordered');const row=(i,b)=>`<div class="ord"><div><b>${esc(i.label)}</b><p>${esc(get(i.id).sel||'No details written yet')}</p></div>${b}</div>`;
+  return `<div class="w"><div class="ahead"><h1>${L.length?`${L.length} ready to order`:'Nothing waiting to be ordered'}</h1><p>${L.length?'Verify pricing and availability before ordering.':'When a selection is marked Decided it shows up here, grouped by supplier.'}</p>${L.length?'<div class="row"><button class="btn main" id="copy">Copy order list</button></div>':''}</div>
+  ${Object.keys(by).sort().map(s=>`<h2 class="sup">${esc(s)}</h2>${by[s].map(i=>row(i,`<button class="btn" data-set="ordered" data-id="${i.id}">Mark ordered</button>`)).join('')}`).join('')}
+  ${O.length?`<h2 class="sup">Already ordered</h2>${O.map(i=>row(i,`<button class="btn" data-set="decided" data-id="${i.id}">Undo</button>`)).join('')}`:''}</div>`}
+function sign(){const c=counts(),j=J(),ppl=[...(j.clients||[]).map(n=>[n,'Homeowner']),[(j.builder||'Builder')+' representative','']];
+  return `<div class="w"><div class="ahead"><h1>${c.t-c.d?`${c.t-c.d} selections still open`:'Every selection is settled'}</h1><p class="note">Signatures confirm the recorded selections. Items remain subject to contractor review, availability, applicable allowances and any required written change approval. This schedule does not add items to the contracted scope.</p></div>
+  <h2 class="grp">Initials by area</h2><div class="areas">${SCHEDULE.map(a=>`<button class="area" data-area="${a.k}"><b>${a.name}</b><span>${A(a.k).ini?'':'Not initialed'}</span><span class="small">${iniText(a.k)}</span></button>`).join('')}</div>
+  <h2 class="grp">Final approval</h2>${ppl.map(([n,r],x)=>{const s=(j.signs||{})['s'+x]||{};return `<div class="sign"><h3>${esc(n)}${r?`<br><span class="small">${r}</span>`:''}</h3><label>Type full name to approve<input id="sg${x}" data-sign="${x}" maxlength="80" autocomplete="off" value="${esc(s.name)}"></label><label>Date<input type="date" id="sd${x}" data-sdate="${x}" value="${esc(s.date)}"></label></div>`}).join('')}
+  <p class="small">A typed name here is a record of approval. Keep signed paperwork for anything the contract requires in writing.</p></div>`}
+function more(){const N=Object.entries(S.notes).sort((a,b)=>a[1].at-b[1].at),row=(h,p,b)=>`<div class="ord"><div><b>${h}</b><p class="small">${p}</p></div>${b}</div>`;
+  return `<div class="w"><div class="ahead"><h1>${N.length?`${N.length} suggestion${N.length>1?'s':''} to send`:'Your suggestions'}</h1><p>${N.length?'These have not been sent yet. When you are done looking around, send them in a text or email.':'Tap Suggest a change on any screen. Your notes collect here on this device, and nothing is sent until you send it.'}</p>${N.length?`<div class="row">${navigator.share?'<button class="btn main" data-do="share">Send suggestions</button>':''}<button class="btn" data-do="copysug">Copy suggestions</button></div>`:''}</div>
+  ${N.map(([id,n])=>`<div class="ord"><div><span class="small">${esc(n.screen)}</span><p style="white-space:pre-wrap">${esc(n.text)}</p></div><button class="btn" data-rmnote="${esc(id)}">Remove</button></div>`).join('')}
+  <h2 class="grp">Jobs</h2>${S.job?row('Print the selection schedule','Every item with its selection, supplier and status, plus signature lines. Choose Save as PDF to email it.','<button class="btn" data-do="print">Print</button>')+row('Save a copy of this job','Makes a file with the selections and house plans. Keep it as a backup, or open it on another phone or computer.','<button class="btn" data-do="export">Save file</button>'):''}${row('Open a job file','Loads a job that was saved from this app.','<button class="btn" data-do="import">Open file</button>')}
+  <h2 class="grp">Help</h2>${row('How to use the app','A short guide, one step at a time.','<button class="btn" data-do="guide">Open guide</button>')}
+  <h2 class="grp">About</h2>${row('Version '+APP_VERSION,'The app looks for updates by itself and tells you when one is ready.','<button class="btn" data-do="check">Check now</button>')}<p class="small" style="max-width:62ch;margin-top:6px">Jobs are saved in this browser on this device only. They are not sent anywhere and do not appear on other devices. Clearing browser data erases them, so save a copy of any job that matters. To add the app to a phone’s home screen, use Add to Home Screen in the browser’s share or menu button.</p></div>`}
+function sugText(){return 'Suggestions for the Gill Home Construction app (version '+APP_VERSION+')\n\n'+Object.values(S.notes).sort((a,b)=>a.at-b.at).map((n,i)=>`${i+1}. [${n.screen}] ${n.text}`).join('\n\n')}
+function where(){return !S.job&&S.view!=='more'?'Start screen':S.view==='house'?(S.tab==='plans'?'House, plans':S.scene==='kit'?'House, kitchen':'House, outside'):S.view==='list'?'Selections, '+(S.q?'search':SCHEDULE.find(a=>a.k===S.area).name):VIEWS[S.view]}
+function printJob(){const j=J(),L=all();$('print').innerHTML=`<h1>${esc(j.name)}</h1><p>Homeowner Selection Schedule, ${esc(j.builder)}</p><p>${esc((j.clients||[]).join(' and '))}${j.address?' / '+esc(j.address):''}</p><p>Printed ${new Date().toLocaleDateString('en-US')}</p>`+SCHEDULE.map(a=>{const m=A(a.k);return `<h2>${a.name}</h2>${a.groups.map(([g,n])=>`<h3>${n}</h3><table><tr><th>Selection item</th><th>Selection / product details</th><th>Supplier / notes</th><th>Status</th></tr>${L.filter(i=>i.group===g).map(i=>`<tr><td>${esc(i.label.replace(/^Other selection 2$/,'Other selection'))}</td><td>${esc(get(i.id).sel)}</td><td>${esc(get(i.id).sup)}</td><td>${STAT[stat(i.id)]}</td></tr>`).join('')}</table>`).join('')}${a.note?`<p>${a.note}</p>`:''}${m.note?`<p>${esc(m.note)}</p>`:''}<p>Selections due: ${day(m.due)||'______________'} &nbsp; Homeowner initials: ${esc(m.ini)||'__________'} &nbsp; Date: ${m.ini?new Date(m.iniAt).toLocaleDateString('en-US'):'__________'}</p>`}).join('')+`<h2>Homeowner approval</h2><p>Signatures confirm the recorded selections. Items remain subject to contractor review, availability, applicable allowances and any required written change approval. This schedule does not add items to the contracted scope.</p>`+[...(j.clients||[]),(j.builder||'Builder')+' representative'].map(n=>`<p class="sg">______________________________________ &nbsp;&nbsp; __________________<br>${esc(n)} &nbsp;&nbsp; / Date</p>`).join('');window.print()}
+async function exportJob(){if(S.plans.length)toast('Getting the plans ready…');const f={app:'gill-home-construction',v:1,saved:today(),job:J(),items:S.items,plans:S.plans.map(p=>({name:p.name,kind:p.kind,rot:p.rot,data:Plans.toText(p.buf)}))},b=new Blob([JSON.stringify(f)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(J().name||'job').replace(/[^\w-]+/g,'-').replace(/^-|-$/g,'')+'-'+today()+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4e3);toast('Job file saved')}
+// A job file may come from anyone, so only known fields of the right kind are kept.
+function readJob(txt){const f=JSON.parse(txt),str=(v,n)=>typeof v==='string'?v.slice(0,n):'',date=v=>/^\d{4}-\d\d-\d\d$/.test(v)?v:'',num=v=>Number.isFinite(v)?v:0;
+  if(f?.app!=='gill-home-construction'||!f.job||typeof f.job.name!=='string'||!f.job.name.trim())throw 0;
+  const s=f.job,job={name:str(s.name,80),clients:(Array.isArray(s.clients)?s.clients:[]).slice(0,8).map(c=>str(c,80)).filter(Boolean),address:str(s.address,160),builder:str(s.builder,80),areas:{},signs:{}},items={};
+  for(const a of SCHEDULE){const m=s.areas?.[a.k];if(m)job.areas[a.k]={due:date(m.due),ini:str(m.ini,12),iniAt:num(m.iniAt),note:str(m.note,1000)}}
+  for(let i=0;i<9;i++){const g=s.signs?.['s'+i];if(g)job.signs['s'+i]={name:str(g.name,80),date:date(g.date)}}
+  const known=new Set(ITEMS.map(i=>i.id));
+  for(const [id,v] of Object.entries(f.items||{})){if(!v||typeof v!=='object')continue;const c=v.custom,own=/^own-[a-z0-9]+$/.test(id)&&c&&SCHEDULE.some(a=>a.k===c.area&&a.groups.some(g=>g[0]===c.group));if(!own&&!known.has(id))continue;
+    items[id]={sel:str(v.sel,600),sup:str(v.sup,600),status:Object.hasOwn(STAT,v.status)?v.status:'open',color:hexok(v.color),at:num(v.at),cat:num(v.cat),...(own?{custom:{label:str(c.label,80),area:c.area,group:c.group}}:{})}}
+  const plans=(Array.isArray(f.plans)?f.plans:[]).slice(0,60).filter(p=>p&&typeof p.data==='string').map(p=>({name:str(p.name,120),kind:Object.hasOwn(PLANKIND,p.kind)?p.kind:'other',rot:[0,90,180,270].includes(p.rot)?p.rot:0,data:p.data}));
+  return{job,items,plans}}
+$('ifile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let d;try{d=readJob(await f.text())}catch{toast('That file is not a job saved from this app');return}
+  const same=Object.entries(S.jobs).find(([,j])=>j.name===d.job.name)?.[0],put=id=>{if(id===same)for(const k of allPaths(id))if(!(k.split('/').pop() in d.items))save(k,null);S.jobs[id]={...d.job,n:S.jobs[id]?.n||Date.now()};save('jobs/'+id,S.jobs[id]);for(const k in d.items)save(`jobs/${id}/items/${k}`,d.items[k]);flush();$('idlg').close();S.view='house';openJob(id);toast(d.job.name+' opened');
+    (async()=>{let bad=0;if(id===same)await Plans.clear(id).catch(()=>{});for(const p of d.plans)try{await Plans.put(await Plans.make(Plans.fromText(p.data),p.name,id,{kind:p.kind,rot:p.rot}))}catch{bad++}if(S.job===id)loadPlans();if(bad)toast(bad===1?'One plan in that file could not be opened':bad+' plans in that file could not be opened')})()};
+  if(!same)return put('j'+Date.now().toString(36));
+  $('itext').textContent=`You already have a job called ${d.job.name}. Replace it with the file, or keep both?`;$('ibtn').innerHTML='<button class="btn main" id="i1">Replace</button><button class="btn" id="i2">Keep both</button><button class="btn" id="i3">Cancel</button>';$('i1').onclick=()=>put(same);$('i2').onclick=()=>{d.job.name+=' (copy)';put('j'+Date.now().toString(36))};$('i3').onclick=()=>$('idlg').close();$('idlg').showModal()};
+$('sug').onclick=()=>{$('swhere').textContent='About: '+where();$('sdlg').showModal();$('stext').focus()};$('scancel').onclick=()=>$('sdlg').close();
+$('sf').onsubmit=e=>{e.preventDefault();const t=$('stext').value.trim();if(!t)return;const id='s'+Date.now().toString(36);S.notes[id]={screen:where(),text:t,at:Date.now()};save('notes/'+id,S.notes[id]);$('stext').value='';$('sdlg').close();toast('Saved on this device. Send it from More when you are done');if(S.view==='more')render()};
+function doMore(k){if(k==='check')checkNow();if(k==='guide')guide(0);if(k==='full')openFull(S.scene);if(k==='sample'){for(const p in SAMPLE){const d={...SAMPLE[p]};if(p==='jobs/sample'){d.n=Date.now();S.jobs.sample=d}save(p,d)}flush();S.view='house';openJob('sample');toast('To remove it later: Edit job, then Delete')}
+  if(k==='print')printJob();if(k==='export')exportJob();if(k==='import')$('ifile').click();
+  if(k==='share')navigator.share({title:'App suggestions',text:sugText()}).catch(()=>{});
+  if(k==='copysug')navigator.clipboard.writeText(sugText()).then(()=>toast('Suggestions copied'),()=>toast('Copy was blocked by the browser'))}
+function render(){
+  const js=Object.entries(S.jobs).sort((a,b)=>(a[1].n||0)-(b[1].n||0));
+  $('job').innerHTML=js.map(([id,j])=>`<option value="${esc(id)}"${id===S.job?' selected':''}>${esc(j.name)}</option>`).join('');$('job').hidden=!js.length;$('editjob').hidden=!js.length;
+  $('nav').innerHTML=Object.entries(VIEWS).filter(([k])=>js.length||k==='house'||k==='more').map(([k,n])=>`<button data-view="${k}"${k===S.view?' aria-current="page"':''}>${js.length||k==='more'?n:'Start'}</button>`).join('');
+  if(!js.length&&S.view==='more'){main.innerHTML=more();return}
+  if(!js.length){main.innerHTML=`<div class="scene"><div class="w"><h1>Start your first job</h1><p class="count">Every finish selection for the house, in one place.</p><div class="row" style="margin-top:14px"><button class="btn main" id="first">New job</button><button class="btn" data-do="sample">Look at a sample house</button><button class="btn" data-do="guide">How it works</button></div></div></div><div class="shot"><img src="render-look-1.jpg" alt="Example house with a white and cedar finish"></div><div class="w sec"><p style="max-width:62ch">The house starts plain white and takes on each finish as it is chosen. Each job gets the full checklist, and anything that does not apply can be marked N/A.</p><p style="margin-top:10px"><button class="link" data-do="import">Open a saved job file</button></p></div>`;return}
+  if(!S.ready){main.innerHTML='<div class="w empty">Opening this job…</div>';return}
+  main.innerHTML=S.view==='house'?house():S.view==='list'?list():S.view==='order'?order():S.view==='sign'?sign():more();
+  if(S.view==='house')paint();if(S.view==='list')rows()}
+function go(v,ch={}){Object.assign(S,ch);S.view=v;render();scrollTo(0,0)}
+function toast(t,fn){undoFn=fn;$('toast').hidden=false;$('toast').innerHTML=`<span>${esc(t)}</span>${fn?'<button id="undo">Undo</button>':''}`;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').hidden=true,6000)}
+$('toast').onclick=e=>{if(e.target.id==='undo'){undoFn();$('toast').hidden=true;render()}};
+function change(id,ch,msg){const old=S.items[id]?{...S.items[id]}:null;setItem(id,{...ch,cat:Date.now()});if(msg)toast(msg,()=>{S.items[id]=old||{};save(`jobs/${S.job}/items/${id}`,S.items[id])})}
+function pick(id,c,n){const v=get(id),names=Object.values(PAL).concat([METAL]).flat().map(x=>x[0]),auto=!v.sel||names.includes(v.sel);
+  c?change(id,{color:c,...(auto?{sel:n}:{}),status:stat(id)==='ordered'?'ordered':'decided'}):change(id,{color:'',...(auto?{sel:'',status:'open'}:{})},'Color cleared')}
+const swap=id=>{const el=$('it-'+id),i=all().find(x=>x.id===id);if(el&&i)el.outerHTML=itemHTML(i);const s=$('inistat');if(s)s.innerHTML=iniText(S.area)};
+
+/* ---------- events ---------- */
+$('nav').onclick=e=>{const v=e.target.dataset.view;if(v)go(v)};
+$('job').onchange=e=>openJob(e.target.value);
+main.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+  if(t.id==='first')return dialog(true);
+  if(d.scene==='plans')return S.tab='plans',render();
+  if(d.scene)return S.tab='',S.scene=d.scene,S.part=SCENE[d.scene][0],render();
+  if(d.plan)return readPlan(d.plan);
+  if(d.pladd)return $(d.pladd).click();
+  if(d.plrm)return dropPlan(d.plrm);
+  if(d.part){S.part=d.part;paint();view?.face(d.part);view?.flash(d.part);chip();return}
+  if('color' in d){pick(d.id,d.color,d.n);if(S.view==='house')paint();else swap(d.id);return}
+  if(d.goto){const i=all().find(x=>x.id===d.goto);go('list',{area:i.area,q:'',stat:'all'});const el=$('it-'+i.id);el.scrollIntoView({block:'center'});$('se-'+i.id)?.focus({preventScroll:true});return}
+  if(d.area)return go('list',{area:d.area,q:'',stat:'all'});
+  if(d.set){change(d.id,{status:d.set},d.set==='ordered'?'Marked ordered':'Moved back to ready');return render()}
+  if(d.do)return doMore(d.do);
+  if(d.rmnote){const id=d.rmnote,o=S.notes[id];delete S.notes[id];save('notes/'+id,null);render();toast('Suggestion removed',()=>{S.notes[id]=o;save('notes/'+id,o)});return}
+  if(d.add)return adder(t,d.add,d.ar);
+  if(d.rm){const id=d.rm,old=S.items[id];delete S.items[id];save(`jobs/${S.job}/items/${id}`,null);rows();toast('Item removed',()=>{S.items[id]=old;save(`jobs/${S.job}/items/${id}`,old)});return}
+  if(t.id==='copy'){const L=all().filter(i=>stat(i.id)==='decided');const txt=J().name+' order list\n'+(J().address||'')+'\n\n'+L.map(i=>`${i.label}: ${get(i.id).sel||'details needed'}${get(i.id).sup?' ('+get(i.id).sup+')':''}`).join('\n');
+    navigator.clipboard.writeText(txt).then(()=>toast('Order list copied'),()=>toast('Copy was blocked here. Select the text instead'))}
+});
+function adder(btn,g,a){const f=document.createElement('form');f.className='row';f.style.paddingBlock='10px';f.innerHTML='<input id="newitem" aria-label="Item name" placeholder="Item name" maxlength="80" style="flex:1 1 200px;width:auto"><button class="btn main">Add</button>';btn.replaceWith(f);$('newitem').focus();
+  f.onsubmit=e=>{e.preventDefault();const l=$('newitem').value.trim();if(!l)return;setItem('own-'+Date.now().toString(36),{custom:{label:l,group:g,area:a}});rows()}}
+main.addEventListener('input',e=>{const t=e.target,f=t.dataset.f;
+  if(t.id==='q'){S.q=t.value;rows();return}
+  if(f==='sel'||f==='sup'){const id=t.closest('.item').dataset.item,v=t.value,ch={[f]:v,cat:Date.now()};
+    if(f==='sel'){if(v.trim()&&stat(id)==='open')ch.status='decided';if(!v.trim()&&stat(id)==='decided')ch.status='open'}
+    setItem(id,ch);t.closest('.item').dataset.s=stat(id);$('st-'+id).value=stat(id);const s=$('inistat');if(s)s.innerHTML=iniText(S.area)}
+  if(t.id==='anote')setArea(S.area,{note:t.value});
+  if(t.id==='ini'){setArea(S.area,{ini:t.value.trim(),iniAt:Date.now()});$('inistat').innerHTML=iniText(S.area)}
+  if(t.dataset.sign){const k='s'+t.dataset.sign,v=t.value,o=(J().signs||{})[k]||{},date=v.trim()?(o.date||today()):'';setJob({signs:{...J().signs,[k]:{name:v,date}}});$('sd'+t.dataset.sign).value=date}});
+main.addEventListener('change',e=>{const t=e.target;
+  if(t.id==='area')go('list',{area:t.value,q:''});
+  if(t.id==='stat'){S.stat=t.value;rows()}
+  if(t.dataset.f==='status'){const id=t.closest('.item').dataset.item;change(id,{status:t.value});swap(id)}
+  if(t.id==='due')setArea(S.area,{due:t.value});
+  if(t.dataset.sdate){const k='s'+t.dataset.sdate;setJob({signs:{...J().signs,[k]:{...((J().signs||{})[k]||{}),date:t.value}}})}});
+let isNew=true;
+function dialog(n){isNew=n;const j=n?{builder:'Gill Home Construction'}:J();$('dh').textContent=n?'New job':'Edit job';$('jname').value=j.name||'';$('jcl').value=(j.clients||[]).join(', ');$('jad').value=j.address||'';$('jbu').value=j.builder||'';$('jdel').hidden=n;$('jdel').textContent='Delete this job';$('dlg').showModal()}
+$('newjob').onclick=()=>dialog(true);$('editjob').onclick=()=>dialog(false);$('jcancel').onclick=()=>$('dlg').close();
+$('jf').onsubmit=e=>{e.preventDefault();if(!S.loaded){status('Still connecting. Try again in a moment',true);return}
+  const o={name:$('jname').value.trim(),clients:$('jcl').value.split(',').map(s=>s.trim()).filter(Boolean),address:$('jad').value.trim(),builder:$('jbu').value.trim()};if(!o.name)return;
+  if(isNew){const id='j'+Date.now().toString(36);S.jobs[id]={...o,n:Date.now()};save('jobs/'+id,S.jobs[id]);S.view='house';openJob(id)}else{setJob(o);render()}$('dlg').close()};
+$('jdel').onclick=()=>{if($('jdel').textContent[0]==='D'){$('jdel').textContent='Tap again to delete the job, its selections and plans';return}
+  const id=S.job;Object.keys(S.items).forEach(k=>save(`jobs/${id}/items/${k}`,null));delete S.jobs[id];save('jobs/'+id,null);Plans.clear(id).catch(()=>{});$('dlg').close();const n=Object.keys(S.jobs)[0];if(n)openJob(n);else{S.job=null;render()}};
+
+/* ---------- step guide ---------- */
+const GUIDE=[
+ {t:'Start a job',pic:()=>`<div class="card"><b>New job</b><div><span class="cap">Job name</span><div class="fld">Smith house</div></div><div><span class="cap">Homeowners, separated by commas</span><div class="fld">Pat Smith, Lee Smith</div></div></div>`,
+  l:['Tap <b>New job</b> and enter the job name, homeowners and address.','Every job starts with the full selection checklist.','Switch between jobs with the job name at the top of the screen.'],w:'Start a new job',f:()=>dialog(true)},
+ {t:'Add the house plans',pic:()=>`<div class="card"><div class="ln"><div><b>Full plan set</b><br><span class="cap">PDF, 6 pages</span></div><span class="btn">Open</span></div><div class="ln"><div><b>Front</b><br><span class="cap">Photo of a paper plan</span></div><span class="btn">Open</span></div></div>`,
+  l:['On <b>House</b>, tap <b>Plans</b>, then <b>Add plans</b>. PDFs, photos and sketches all work.','Say what each one shows, such as the full plan set, the floor plan or the front.','Tap a plan to read it. Pinch to zoom in on the measurements.','Plans stay on this device with the job.'],v:'house',tab:'plans',w:'Go to Plans'},
+ {t:'Color the house',pic:()=>[1,2,3].map(i=>`<img src="render-look-${i}.jpg" alt=""${i===1?' class="on"':''}>`).join(''),paint:1,
+  l:['On <b>House</b>, tap a part of the picture, such as the roof or front door.','Drag the house to turn it all the way around. Pinch to zoom in.','Tap a color and it changes on every side.','Switch between <b>Outside</b> and <b>Kitchen</b>. Tap <b>Full screen</b> to show the homeowner.','It is an example house, so confirm colors against real samples.'],v:'house',w:'Go to House'},
+ {t:'Fill in the selections',pic:()=>`<div class="card"><div class="ln"><b>Kitchen faucet</b><span class="st">Decided</span></div><div><span class="cap">Selection / product details</span><div class="fld">Pull-down, black</div></div><div><span class="cap">Supplier / notes</span><div class="fld">Plumbing supplier</div></div></div>`,
+  l:['On <b>Selections</b>, pick an area and type the brand, model, color or finish.','Typing a selection marks it <b>Decided</b>. Change it to <b>Ordered</b>, or <b>N/A</b> if the house will not have it.','Add the supplier so your order list sorts itself.','Missing something? Tap <b>Add an item</b>.'],v:'list',w:'Go to Selections'},
+ {t:'Set due dates and get initials',pic:()=>`<div class="card"><b>Cabinetry and countertops</b><div class="ln"><div style="flex:1"><span class="cap">Selections due</span><div class="fld">Jan 15</div></div><div style="flex:1"><span class="cap">Homeowner initials</span><div class="fld">PS</div></div></div><span class="late">2 changed since</span></div>`,
+  l:['Each area has its own due date at the top. Late ones show in red on the House screen.','The homeowner types initials when an area is final.','If a selection changes after that, the app tells you how many.'],v:'list',w:'Go to Selections'},
+ {t:'Order materials',pic:()=>`<div class="card"><b>Cabinet shop</b><div class="ln"><div><b>Island cabinet</b><br><span class="cap">Shaker, natural oak</span></div><span class="btn">Mark ordered</span></div><div class="ln"><div><b>Cabinet hardware</b><br><span class="cap">Black bar pulls</span></div><span class="btn">Mark ordered</span></div></div>`,
+  l:['<b>Orders</b> shows everything decided but not ordered, grouped by supplier.','Tap <b>Copy order list</b> to paste it into a text or email.','Tap <b>Mark ordered</b> as you go.','Check price and availability before you order.'],v:'order',w:'Go to Orders'},
+ {t:'Get sign-off and print',pic:()=>`<div class="card"><b>Pat Smith</b><div class="ln"><div style="flex:2"><span class="cap">Type full name to approve</span><div class="fld">Pat Smith</div></div><div style="flex:1"><span class="cap">Date</span><div class="fld">Feb 5</div></div></div></div>`,
+  l:['<b>Sign-off</b> shows what is still open and records typed approvals.','To get signatures on paper, go to <b>More</b> and tap <b>Print</b>. You can also save it as a PDF there.'],v:'sign',w:'Go to Sign-off'},
+ {t:'Save a copy and send suggestions',pic:()=>`<div class="card"><div class="ln"><div><b>Save a copy of this job</b><br><span class="cap">A backup file you keep</span></div><span class="btn">Save file</span></div><div class="ln"><div><b>1 suggestion to send</b><br><span class="cap">Text or email it when ready</span></div><span class="btn">Send</span></div></div>`,
+  l:['Jobs live only on this device. Go to <b>More</b> and tap <b>Save file</b> to keep a backup or move a job to another device.','Tap <b>Suggest a change</b> on any screen to leave a note. Then send all your notes from <b>More</b>.'],v:'more',w:'Go to More'}];
+let gi=0,gt=0;
+function guide(i){gi=Math.max(0,Math.min(GUIDE.length-1,i));const s=GUIDE[gi],can=s.f||S.job||s.v==='more';clearInterval(gt);
+  $('gpic').innerHTML=s.pic();
+  $('gpic').classList.toggle('photo',!!s.paint);
+  if(s.paint&&!matchMedia('(prefers-reduced-motion:reduce)').matches){let n=0;gt=setInterval(()=>{const im=$('gpic').querySelectorAll('img');if(!$('guide').open||!im.length)return clearInterval(gt);n=(n+1)%im.length;im.forEach((x,i)=>x.classList.toggle('on',i===n))},2200)}
+  $('gtxt').innerHTML=`<p class="small">Step ${gi+1} of ${GUIDE.length}</p><h2 id="gh" tabindex="-1">${s.t}</h2><ul>${s.l.map(x=>`<li>${x}</li>`).join('')}</ul>${can?`<button class="link" id="gt">${s.w}</button>`:''}`;
+  $('gb').hidden=!gi;$('gn').textContent=gi===GUIDE.length-1?'Done':'Next';if(!$('guide').open)$('guide').showModal();$('guide').scrollTop=0;
+  if(can)$('gt').onclick=()=>{$('guide').close();s.f?s.f():go(s.v,{tab:s.tab||''})}}
+$('gx').onclick=()=>$('guide').close();$('gb').onclick=()=>guide(gi-1);$('gn').onclick=()=>gi===GUIDE.length-1?$('guide').close():guide(gi+1);
+$('guide').addEventListener('close',()=>clearInterval(gt));
+$('guide').addEventListener('keydown',e=>{if(e.key==='ArrowRight')guide(gi+1);if(e.key==='ArrowLeft')guide(gi-1)});
+
+/* ---------- start ---------- */
+{ if(!storeOK)status('This browser is blocking storage, so changes will not be kept',true);
+  $('testtag').hidden=!TESTING;if(TESTING)document.title='TEST '+document.title;
+  let want;try{want=localStorage.getItem(KEY+'-job')}catch{}
+  db=localDB;
+  db.collection('notes').onSnapshot(s=>{const n={};s.docs.forEach(x=>n[x.id]=x.data());const c=JSON.stringify(n)!==JSON.stringify(S.notes);S.notes=n;if(c&&S.view==='more')refresh()});
+  db.collection('jobs').onSnapshot(s=>{
+    const n={};s.docs.forEach(x=>n[x.id]=x.data());for(const k of new Set([...Object.keys(n),...Object.keys(S.jobs)]))if(held('jobs/'+k)){if(S.jobs[k])n[k]=S.jobs[k];else delete n[k]}
+    const ch=JSON.stringify(n)!==JSON.stringify(S.jobs);S.jobs=n;S.loaded=true;
+    if(!n[S.job]){const id=n[want]?want:Object.keys(n).sort((a,b)=>(n[a].n||0)-(n[b].n||0))[0];if(id)openJob(id);else{S.job=null;render()}}else if(ch)refresh()});
+  if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+  const newer=(a,b)=>{a=a.split('.');b=b.split('.');for(let i=0;i<3;i++)if(+a[i]!==+b[i])return +b[i]>+a[i];return false};
+  let last=0;const live=location.protocol.startsWith('http'),bar=(a,b,c,f)=>{$('updv').textContent=a;$('updn').textContent=b;$('updgo').textContent=c;$('updgo').onclick=f;$('upd').hidden=false};
+  // Look for a newer version when the app opens, when it is brought back up, and every half hour while it stays open.
+  const check=async force=>{if(!live||(!force&&Date.now()-last<6e4))return;last=Date.now();try{const r=await fetch('index.html?chk='+last,{cache:'no-store'});if(!r.ok)throw 0;const t=await r.text(),v=/APP_VERSION="(\d+\.\d+\.\d+)"/.exec(t),n=/APP_NOTES="([^"]*)"/.exec(t);
+    if(v&&newer(APP_VERSION,v[1]))bar('Version '+v[1]+' is ready.',n?n[1]:'','Update now',()=>{flush();location.reload()});else if(force)toast('You have the latest version, '+APP_VERSION)}catch{if(force)toast('Could not check. Try again when you are online')}};
+  checkNow=()=>check(true);
+  // After an update, say what changed. Someone brand new has nothing to compare, so they see no notice.
+  try{const seen=localStorage.getItem(KEY+'-seen'),used=seen||localStorage.getItem(KEY+'-job')||Object.keys(mem).length;if(used&&seen!==APP_VERSION)bar('Updated to version '+APP_VERSION+'.',APP_NOTES,'Got it',()=>{$('upd').hidden=true;try{localStorage.setItem(KEY+'-seen',APP_VERSION)}catch{}});else localStorage.setItem(KEY+'-seen',APP_VERSION)}catch{}
+  check();document.addEventListener('visibilitychange',()=>document.hidden||check());setInterval(()=>document.hidden||check(),18e5);
+}
+}
+</script></body></html>

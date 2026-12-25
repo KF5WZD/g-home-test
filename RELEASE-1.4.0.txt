@@ -1,0 +1,16 @@
+Gill Home Construction 1.4.0
+
+STATUS: for testing only. Upload to g-home-test, not g-home, until it is approved.
+
+What's new
+- House plans: on the House screen, tap Plans to add PDFs, photos or sketches to a job. Label each one, open it full screen, zoom in, rotate it, or remove it.
+- Plans stay in the browser on that device. They are never sent anywhere.
+- Save file now includes the plans, so a backup or a move to another device keeps them.
+- The guide has a new step for plans.
+- A copy served from a folder ending in -test keeps its own data and shows a Test version tag.
+
+The 3D view still shows the example house. Matching it to the plans comes in a later version.
+
+Files changed
+- New: plans.js, pdf-4.10.38.min.mjs, pdf-worker-4.10.38.min.mjs, PDFJS-LICENSE.txt, RELEASE-1.4.0.txt
+- Changed: index.html, store.js, sw.js, manifest.webmanifest, README.md
