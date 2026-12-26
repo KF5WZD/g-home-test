@@ -15,7 +15,7 @@ Live site, once GitHub Pages is on: https://kf5wzd.github.io/g-home/
 | `schedule.js` | The list of areas and selection items. |
 | `sample.js` | A made-up example job, added only on request. |
 | `render.js`, `render-*` | The photo-style views, the kitchen layers and the example pictures. |
-| `house360-*` | The house from 24 sides, plus a small set used while it turns. |
+| `house360-*` | The house from 24 sides, plus a small set used while it turns. A 3D house file can also carry views from above. |
 | `plans.js`, `pdf-*.mjs`, `PDFJS-LICENSE.txt` | House plan uploads and the PDF reader. |
 | `store.js` | Saves jobs in the browser. |
 | `sw.js` | Offline support. |

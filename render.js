@@ -65,12 +65,19 @@ async function openPack(b,meta){
   return out;
 }
 const SIDE=i=>String(i).padStart(2,'0');
+// Raised views: tilt steps 0 to 5 are 0, 15, 30, 45, 60 and 78 degrees up. The house rests at steps 0, 3 and 5. Sharp pictures exist there for every
+// other side; one small set ("sky") covers every side and step while it moves. Views are keyed step*100+side.
+const REST=[0,3,5], SKYFILES=['sky',...[3,5].flatMap(u=>Array.from({length:TURNS/2},(_,i)=>`u${u}-${SIDE(i*2)}`))], FILE=k=>k<100?SIDE(k):`u${k/100|0}-${SIDE(k%100)}`;
 // An outside view that can be turned. `read(name)` gives the bytes of one side ("00" to "23") or of the small turning set ("spin").
-const turning=(meta,read,ahead)=>({turns:TURNS,meta,full:new Map,small:[],wait:new Map,
-  frame(i){return this.full.get(i)||this.small[i]},
-  load(i=0){if(this.full.has(i))return Promise.resolve(this.full.get(i));if(!this.wait.has(i))this.wait.set(i,read(SIDE(i)).then(b=>openPack(b,meta)).then(f=>f[0]()).then(L=>{this.full.set(i,L);for(const k of this.full.keys())if(this.full.size>3&&k!==i)this.full.delete(k);return L}).finally(()=>this.wait.delete(i)));return this.wait.get(i)},
+const turning=(meta,read,ahead)=>({turns:TURNS,meta,sky:!!meta.sky,full:new Map,small:[],up:new Map,wait:new Map,
+  frame(i){return this.full.get(i)||(i<100?this.small[i]:this.up.get(i))},
+  load(i=0){if(this.full.has(i))return Promise.resolve(this.full.get(i));if(!this.wait.has(i))this.wait.set(i,read(FILE(i)).then(b=>openPack(b,meta)).then(f=>f[0]()).then(L=>{this.full.set(i,L);for(const k of this.full.keys())if(this.full.size>3&&k!==i)this.full.delete(k);return L}).finally(()=>this.wait.delete(i)));return this.wait.get(i)},
   spin(){return this.sp??=(async()=>{const f=await openPack(await read('spin'),meta);for(let i=0;i<f.length;i++){this.small[i]=await f[i]();if(i%3===2)await new Promise(r=>setTimeout(r))}})().catch(()=>{this.sp=null})},
-  fetchAll(){if(!ahead||this.all||navigator.connection?.saveData)return;this.all=true;(async()=>{for(let i=0;i<TURNS;i++)try{await read(SIDE(i))}catch{return}})()}});
+  // Gets the small raised set ready, nearest sides first. Resolves as soon as side i can tilt all the way up.
+  lift(i){if(!this.sky)return Promise.reject();return this.lf??=new Promise((ok,no)=>{(async()=>{const f=await openPack(await read('sky'),meta),far=j=>Math.min((j-i+TURNS)%TURNS,(i-j+TURNS)%TURNS),l=[];
+      for(let j=0;j<TURNS;j++)for(let u=1;u<6;u++)l.push([u,j]);l.sort((a,b)=>far(a[1])-far(b[1])||a[0]-b[0]);
+      for(let n=0;n<l.length;n++){const [u,j]=l[n];this.up.set(u*100+j,await f[(u-1)*TURNS+j]());if(n===4)ok();if(n>4&&n%2)await new Promise(r=>setTimeout(r))}})().catch(e=>{this.lf=null;no(e)})})},
+  fetchAll(){if(!ahead||this.all||navigator.connection?.saveData)return;this.all=true;(async()=>{for(let i=0;i<TURNS;i++)try{await read(SIDE(i))}catch{return}if(meta.sky)for(const f of SKYFILES)try{await read(f)}catch{return}})()}});
 const webSide=async n=>{const r=await fetch(`house360-${n}.bin?v=${VIEWVER}`);if(!r.ok)throw Error(n);return r.arrayBuffer()};
 const EXAMPLE = turning(VIEWDATA.house,webSide,true);
 const HOUSE = { ext:EXAMPLE,
@@ -87,8 +94,8 @@ const HouseFile = {
     if(hd.v!==1)throw Error('was made for a newer version of the app. Update the app first');
     const want=['plain','spin',...Array.from({length:TURNS},(_,i)=>SIDE(i))],known=VIEWDATA.house.parts,files={};let at=12+n;for(const [f,len] of hd.files||[]){files[f]=buf.slice(at,at+len);at+=len}
     if(at!==buf.byteLength||want.some(f=>!files[f]?.byteLength)||!Array.isArray(hd.parts)||hd.parts.length>18||hd.parts.some(p=>!known.includes(p)))throw Error('is damaged. Try getting a fresh copy');
-    const spec=hd.parts.map((_,i)=>Math.max(0,Math.min(1,+hd.spec?.[i]||0))),seen={};for(const p of hd.parts)seen[p]=Array.from({length:TURNS},(_,i)=>+hd.seen?.[p]?.[i]||0);
-    return{meta:{parts:hd.parts,spec,seen},made:/^\d{4}-\d\d-\d\d$/.test(hd.made)?hd.made:'',files}},
+    const sky=hd.sky===1&&SKYFILES.every(f=>files[f]?.byteLength);const spec=hd.parts.map((_,i)=>Math.max(0,Math.min(1,+hd.spec?.[i]||0))),seen={};for(const p of hd.parts)seen[p]=Array.from({length:TURNS},(_,i)=>+hd.seen?.[p]?.[i]||0);
+    return{meta:{parts:hd.parts,spec,seen,...sky&&{sky:1}},made:/^\d{4}-\d\d-\d\d$/.test(hd.made)?hd.made:'',files}},
   async save(job,buf,name){const h=this.parse(buf);await(await openPack(h.files['00'],h.meta))[0]();await this.clear(job);
     await this.tx('readwrite',s=>{for(const f in h.files)s.put({id:job+'/'+f,job,buf:h.files[f]});return s.put({id:job+'/meta',job,meta:h.meta,made:h.made,name:String(name).slice(0,120),size:buf.byteLength})})},
   async load(job){const r=await this.tx('readonly',s=>s.get(job+'/meta'));if(!r)return null;const read=async n=>{const p=await this.tx('readonly',s=>s.get(job+'/'+n));if(!p)throw Error('missing');return p.buf};
@@ -100,21 +107,30 @@ const HouseFile = {
 };
 // Drag to turn, pinch or wheel to zoom, tap to pick a part.
 class Viewer {
-  constructor(el,k,o){ Object.assign(this,{el,k,o,H:HOUSE[k],z:1,x:0,y:0,ang:k==='ext'?o.angle||0:0,pts:new Map,vel:0});
+  constructor(el,k,o){ Object.assign(this,{el,k,o,H:HOUSE[k],z:1,x:0,y:0,ang:k==='ext'?o.angle||0:0,lv:k==='ext'&&HOUSE[k].sky?o.tilt||0:0,pts:new Map,vel:0});
     this.stage=el.querySelector('.stage');this.pic=el.querySelector('.pic');this.ol=el.querySelector('.ol');this.touch();
     const on=(t,f)=>this.stage.addEventListener(t,f.bind(this),{passive:false});on('pointerdown',this.down);on('pointermove',this.move);on('pointerup',this.up);on('pointercancel',this.up);on('wheel',this.wheel);on('gesturestart',e=>e.preventDefault());on('dblclick',e=>e.preventDefault());
-    el.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{const v=b.dataset.v;if(v==='l'||v==='r')this.turnTo(Math.round(this.ang)+(v==='l'?-2:2));if(v==='in')this.zoom(1.5);if(v==='out')this.zoom(1/1.5)});
-    this.show();this.H.load(this.idx()).then(()=>{this.show();this.H.spin()},()=>o.fail?.()); }
+    el.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{const v=b.dataset.v;if(v==='l'||v==='r')this.turnTo(Math.round(this.ang)+(v==='l'?-2:2));if(v==='t')this.tiltTo(REST[(REST.indexOf(this.rest())+1)%3]);if(v==='in')this.zoom(1.5);if(v==='out')this.zoom(1/1.5)});
+    this.label();this.show();this.H.load(this.key()).then(()=>{this.show();this.H.spin();if(this.lv)this.H.lift(this.idx()).catch(()=>{})},()=>o.fail?.()); }
   live(){return this.el.isConnected}
   idx(){const n=this.H.turns;return((Math.round(this.ang)%n)+n)%n}
+  key(){return Math.round(this.lv)*100+this.idx()}
+  rest(l=this.lv){return REST.reduce((a,b)=>Math.abs(b-l)<Math.abs(a-l)?b:a)}
+  label(l=this.rest()){const b=this.el.querySelector('[data-v=t]');if(b){b.hidden=!this.H.sky;b.textContent={0:'From above',3:'Straight down',5:'Ground level'}[l]}}
   touch(){this.stage.style.touchAction=this.o.whole||this.z>1.01?'none':'pan-y';this.el.classList.toggle('zoomed',this.z>1.01)}
-  show(){ if(!this.live())return;const f=this.H.frame(this.idx());if(!f)return;f.set(this.o.choices()).draw(this.pic);this.shown=f;this.el.classList.add('on') }
-  settle(){ clearTimeout(this.t);const i=this.idx();this.ang=i;this.o.onangle?.(i);this.t=setTimeout(()=>this.H.load(i).then(()=>{if(this.idx()===i&&!this.anim)this.show()},()=>{}),90) }
-  set(a){const b=this.idx();this.ang=a;if(this.idx()!==b){this.ol.classList.remove('show');this.show()}}
-  turnTo(to,ms=420){ cancelAnimationFrame(this.anim);const from=this.ang,t0=performance.now();if(matchMedia('(prefers-reduced-motion:reduce)').matches||!this.H.small.length){this.ang=to;this.show();return this.settle()}
-    this.H.fetchAll();const step=t=>{const k=Math.min(1,(t-t0)/ms);this.set(from+(to-from)*(1-(1-k)**3));if(k<1)this.anim=requestAnimationFrame(step);else{this.anim=0;this.settle()}};this.anim=requestAnimationFrame(step) }
-  face(part){ const v=this.H.meta?.seen?.[part];if(this.k!=='ext'||!v?.some(Boolean))return;const mx=Math.max(...v),i=this.idx();if(v[i]>=mx*.12)return;
-    let best=0,bs=-1e9;const n=this.H.turns;for(let j=0;j<n;j++){const far=Math.min((j-i+n)%n,(i-j+n)%n),s=v[j]/mx-far*.03;if(s>bs){bs=s;best=j}}let d=((best-i)%n+n)%n;if(d>n/2)d-=n;this.reset();this.turnTo(i+d,900) }
+  show(){ if(!this.live())return;const f=this.H.frame(this.key());if(!f)return;f.set(this.o.choices()).draw(this.pic);this.shown=f;this.el.classList.add('on') }
+  settle(){ clearTimeout(this.t);const i=this.idx(),k=this.key();this.ang=i;this.o.onangle?.(i,Math.round(this.lv));this.t=setTimeout(()=>this.H.load(k).then(()=>{if(this.key()===k&&!this.anim)this.show()},()=>{}),90) }
+  set(a,l=this.lv){const b=this.key();this.ang=a;this.lv=l;if(this.key()!==b){this.ol.classList.remove('show');this.show()}}
+  // Raised views rest on every other side.
+  turnTo(to,ms=420,lv=this.rest()){ cancelAnimationFrame(this.anim);if(lv)to=2*Math.round(to/2);const from=this.ang,l0=this.lv,t0=performance.now();this.label(lv);
+    if(matchMedia('(prefers-reduced-motion:reduce)').matches||!this.H.small.length){this.ang=to;this.lv=lv;this.show();return this.settle()}
+    this.H.fetchAll();const step=t=>{const k=Math.min(1,(t-t0)/ms),q=1-(1-k)**3;this.set(from+(to-from)*q,l0+(lv-l0)*q);if(k<1)this.anim=requestAnimationFrame(step);else{this.anim=0;this.settle()}};this.anim=requestAnimationFrame(step) }
+  tiltTo(lv,ms=800,to=this.ang){ if(!this.H.sky)return;const b=this.el.querySelector('[data-v=t]'),go=()=>{if(b)b.disabled=false;if(this.live())this.turnTo(to,ms,lv)};this.reset();this.o.used?.();if(!lv&&!this.lv)return go();if(b){b.disabled=true;b.textContent='Loading…'}
+    const i=2*Math.round(this.ang/2);this.H.lift(((i%TURNS)+TURNS)%TURNS).then(go,()=>{if(b)b.disabled=false;this.label()}) }
+  // Turn so the chosen part can be seen. From above, stay put unless the part is hidden there.
+  face(part){ const v=this.H.meta?.seen?.[part];if(this.k!=='ext'||!v?.some(Boolean))return;const up=this.lv>0;if(up){const f=this.shown,p=f?.d.parts.indexOf(part);if(f&&f.px[p]?.length>f.d.w*f.d.h*.0004)return}
+    const mx=Math.max(...v),i=this.idx();if(!up&&v[i]>=mx*.12)return;
+    let best=0,bs=-1e9;const n=this.H.turns;for(let j=0;j<n;j++){const far=Math.min((j-i+n)%n,(i-j+n)%n),s=v[j]/mx-far*.03;if(s>bs){bs=s;best=j}}let d=((best-i)%n+n)%n;if(d>n/2)d-=n;if(up)return this.tiltTo(0,1000,i+d);this.reset();this.turnTo(i+d,900) }
   flash(part){ const f=this.shown;if(!f)return;f.outline(this.ol,part);this.ol.classList.add('show');clearTimeout(this.ot);this.ot=setTimeout(()=>this.ol.classList.remove('show'),900) }
   place(){ const b=this.stage.getBoundingClientRect(),W=b.width,Hh=b.height;this.z=Math.max(1,Math.min(6,this.z));this.x=Math.min(0,Math.max(W-W*this.z,this.x));this.y=Math.min(0,Math.max(Hh-Hh*this.z,this.y));
     this.stage.firstElementChild.style.transform=this.z===1?'':`translate(${this.x}px,${this.y}px) scale(${this.z})`;this.touch() }
@@ -122,14 +138,18 @@ class Viewer {
   reset(){this.z=1;this.x=this.y=0;this.place()}
   wheel(e){ if(!(this.o.whole||e.ctrlKey||e.metaKey||this.z>1))return;e.preventDefault();const b=this.stage.getBoundingClientRect();this.zoom(Math.exp(-e.deltaY*(e.ctrlKey?.012:.0022)),e.clientX-b.left,e.clientY-b.top) }
   down(e){ if(e.button)return;cancelAnimationFrame(this.anim);this.anim=0;this.pts.set(e.pointerId,[e.clientX,e.clientY]);try{this.stage.setPointerCapture(e.pointerId)}catch{}
-    if(this.pts.size===1){this.tap={x:e.clientX,y:e.clientY,t:e.timeStamp};this.vel=0}else{this.tap=null;this.pinched=true} }
+    if(this.pts.size===1){this.tap={x:e.clientX,y:e.clientY,t:e.timeStamp};this.vel=this.vup=0;this.sum=[0,0];this.free=[0,0]}else{this.tap=null;this.pinched=true} }
   move(e){ const p=this.pts.get(e.pointerId);if(!p)return;const b=this.stage.getBoundingClientRect(),dx=e.clientX-p[0],dy=e.clientY-p[1];
     if(this.pts.size===2){const o=[...this.pts].find(([i])=>i!==e.pointerId)[1],d0=Math.hypot(p[0]-o[0],p[1]-o[1]),d1=Math.hypot(e.clientX-o[0],e.clientY-o[1]);this.x+=dx/2;this.y+=dy/2;this.zoom(d1/Math.max(8,d0),(e.clientX+o[0])/2-b.left,(e.clientY+o[1])/2-b.top);p[0]=e.clientX;p[1]=e.clientY;return}
     if(this.tap&&Math.hypot(e.clientX-this.tap.x,e.clientY-this.tap.y)<7)return;this.tap=null;p[0]=e.clientX;p[1]=e.clientY;
     if(this.z>1.01){this.x+=dx;this.y+=dy;this.place()}
-    else if(this.H.turns>1&&!this.pinched){const s=-dx/b.width*this.H.turns*.55;this.vel=this.vel*.6+s*.4;this.moved=e.timeStamp;if(this.H.small.length){this.set(this.ang+s);this.H.fetchAll()}else this.ang+=s;this.o.used?.()} }
+    else if(this.H.turns>1&&!this.pinched){
+      // A drag starts out sideways or up and down, and opens up to both once it clearly goes both ways.
+      this.sum[0]+=Math.abs(dx);this.sum[1]+=Math.abs(dy);const [sx,sy]=this.sum,side=sx>=sy;if(side||sx>34)this.free[0]=1;if(this.H.sky&&(!side||sy>34))this.free[1]=1;
+      const s=this.free[0]||!this.H.sky?-dx/b.width*this.H.turns*.55:0;let u=0;if(this.free[1]){if(this.H.up.size>4)u=dy/420*6;else this.H.lift(this.idx()).catch(()=>{})}
+      this.vel=this.vel*.6+s*.4;this.vup=this.vup*.6+u*.4;this.moved=e.timeStamp;const lv=Math.max(0,Math.min(5,this.lv+u));if(this.H.small.length){this.set(this.ang+s,lv);this.H.fetchAll()}else this.ang+=s;this.o.used?.()} }
   up(e){ if(!this.pts.delete(e.pointerId))return;if(this.pts.size)return;const t=this.tap;this.tap=null;
     if(e.type==='pointerup'&&t&&!this.pinched&&e.timeStamp-t.t<700){const b=this.pic.getBoundingClientRect(),p=this.shown?.at((e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height,12/b.width);if(p)this.o.pick(p);return}
     const was=this.pinched;this.pinched=false;if(this.z<1.06&&this.z>1)this.reset();if(was||this.H.turns<2||this.z>1.01||t)return;
-    const v=e.timeStamp-this.moved<60?this.vel:0;this.turnTo(Math.round(this.ang+Math.max(-5,Math.min(5,v*7))),300+Math.min(500,Math.abs(v)*900)) }
+    const on=e.timeStamp-this.moved<60,v=on?this.vel:0;this.turnTo(Math.round(this.ang+Math.max(-5,Math.min(5,v*7))),300+Math.min(500,Math.abs(v)*900),this.rest(this.lv+(on?this.vup*7:0))) }
 }

@@ -1,0 +1,14 @@
+Gill Home Construction 1.6.0
+
+STATUS: for testing only. Upload to g-home-test, not g-home, until it is approved.
+
+What's new since 1.5.0
+- Look at the house from above. Tap From above on the picture to look down at it. Tap again to look straight down at the roof, and once more to come back to ground level.
+- In full screen, or with a mouse, drag the house down to look at it from above and up to come back down.
+- Turning, zooming and every finish work from above too.
+- The button only shows for houses that include the views from above. Older 3D house files still open and work as before. The example house does not have the views from above yet.
+
+Files changed since 1.5.0
+- index.html, render.js, sw.js, README.md, RELEASE-1.6.0.txt
+
+Never upload a customer's 3D house file or plans to GitHub. Both repositories are public.
