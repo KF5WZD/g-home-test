@@ -1,0 +1,15 @@
+Gill Home Construction 1.5.0
+
+STATUS: for testing only. Upload to g-home-test, not g-home, until it is approved.
+
+What's new since 1.4.0
+- A job can show the customer's own house. On the House screen, tap Plans, then Open 3D house file. The Outside view changes from the example house to that house, and every finish, turning, zooming and full screen work on it.
+- The 3D house stays in the browser on that device, is included in Save file, and is removed with the job.
+
+Also in this version, from 1.4.0
+- Upload house plans as PDFs, photos or sketches, and zoom in to read them.
+
+Files changed since 1.4.0
+- index.html, render.js, sw.js, README.md, RELEASE-1.5.0.txt
+
+Never upload a customer's 3D house file or plans to GitHub. Both repositories are public.

@@ -57,21 +57,46 @@ class Layered {
     cv.getContext('2d').putImageData(im,0,0); }
 }
 // A pack is a small JSON header followed by picture files, so one download carries a whole view.
-async function openPack(url){
-  const r=await fetch(url);if(!r.ok)throw Error(url);const b=await r.arrayBuffer(),n=new DataView(b).getUint32(0,true),hd=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n)));let at=4+n;const out=[];
-  for(const fr of hd.frames){const u={};for(const [f,len,type] of fr.files){u[f]=URL.createObjectURL(new Blob([new Uint8Array(b,at,len)],{type}));at+=len}
-    const L=new Layered({...VIEWDATA.house,w:hd.w,h:hd.h,max:fr.max});out.push(async()=>{try{return await L.build(u)}finally{Object.values(u).forEach(URL.revokeObjectURL)}})}
+async function openPack(b,meta){
+  const n=new DataView(b).getUint32(0,true);if(n>2e6)throw Error('bad pack');const hd=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n)));let at=4+n;const out=[];
+  if(!(hd.w>0&&hd.w<=2400&&hd.h>0&&hd.h<=1600))throw Error('bad pack');
+  for(const fr of hd.frames){const u={};for(const [f,len,type] of fr.files){u[f]=URL.createObjectURL(new Blob([new Uint8Array(b,at,len)],{type:type==='image/png'?type:'image/webp'}));at+=len}
+    const L=new Layered({...meta,w:hd.w,h:hd.h,max:{B:+fr.max.B,L:+fr.max.L,G:+fr.max.G}});out.push(async()=>{try{return await L.build(u)}finally{Object.values(u).forEach(URL.revokeObjectURL)}})}
   return out;
 }
-const HOUSE = {
-  ext:{turns:TURNS,full:new Map,small:[],wait:new Map,
-    frame(i){return this.full.get(i)||this.small[i]},
-    load(i=0){if(this.full.has(i))return Promise.resolve(this.full.get(i));if(!this.wait.has(i))this.wait.set(i,openPack(`house360-${String(i).padStart(2,'0')}.bin?v=${VIEWVER}`).then(f=>f[0]()).then(L=>{this.full.set(i,L);for(const k of this.full.keys())if(this.full.size>3&&k!==i)this.full.delete(k);return L}).finally(()=>this.wait.delete(i)));return this.wait.get(i)},
-    spin(){return this.sp??=(async()=>{const f=await openPack(`house360-spin.bin?v=${VIEWVER}`);for(let i=0;i<f.length;i++){this.small[i]=await f[i]();if(i%3===2)await new Promise(r=>setTimeout(r))}})().catch(()=>{this.sp=null})},
-    // Once someone starts turning the house, fetch the other sides so they also work with no signal.
-    fetchAll(){if(this.all||navigator.connection?.saveData)return;this.all=true;(async()=>{for(let i=0;i<TURNS;i++)try{await fetch(`house360-${String(i).padStart(2,'0')}.bin?v=${VIEWVER}`)}catch{return}})()}},
+const SIDE=i=>String(i).padStart(2,'0');
+// An outside view that can be turned. `read(name)` gives the bytes of one side ("00" to "23") or of the small turning set ("spin").
+const turning=(meta,read,ahead)=>({turns:TURNS,meta,full:new Map,small:[],wait:new Map,
+  frame(i){return this.full.get(i)||this.small[i]},
+  load(i=0){if(this.full.has(i))return Promise.resolve(this.full.get(i));if(!this.wait.has(i))this.wait.set(i,read(SIDE(i)).then(b=>openPack(b,meta)).then(f=>f[0]()).then(L=>{this.full.set(i,L);for(const k of this.full.keys())if(this.full.size>3&&k!==i)this.full.delete(k);return L}).finally(()=>this.wait.delete(i)));return this.wait.get(i)},
+  spin(){return this.sp??=(async()=>{const f=await openPack(await read('spin'),meta);for(let i=0;i<f.length;i++){this.small[i]=await f[i]();if(i%3===2)await new Promise(r=>setTimeout(r))}})().catch(()=>{this.sp=null})},
+  fetchAll(){if(!ahead||this.all||navigator.connection?.saveData)return;this.all=true;(async()=>{for(let i=0;i<TURNS;i++)try{await read(SIDE(i))}catch{return}})()}});
+const webSide=async n=>{const r=await fetch(`house360-${n}.bin?v=${VIEWVER}`);if(!r.ok)throw Error(n);return r.arrayBuffer()};
+const EXAMPLE = turning(VIEWDATA.house,webSide,true);
+const HOUSE = { ext:EXAMPLE,
   kit:{turns:1,full:new Map,frame(){return this.full.get(0)},spin(){return Promise.resolve()},fetchAll(){},
     load(){return this.w??=(async()=>{const u={};for(const f of['base','light','shine','wood','vein','fleck'])u[f]=`render-kitchen-${f}.webp`;for(const f of['parts','parts2'])u[f]=`render-kitchen-${f}.png`;const L=await new Layered(VIEWDATA.kitchen).build(u);this.full.set(0,L);return L})().catch(e=>{this.w=null;throw e})}}
+};
+// A house made from a customer's own plans. It arrives as one file and is kept in this browser with the job.
+const HouseFile = {
+  open(){return this.db??=new Promise((ok,no)=>{const r=indexedDB.open(KEY+'-houses',1);r.onupgradeneeded=()=>r.result.createObjectStore('parts',{keyPath:'id'}).createIndex('job','job');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}).catch(e=>{this.db=null;throw e})},
+  async tx(mode,f){const db=await this.open();return new Promise((ok,no)=>{const t=db.transaction('parts',mode),q=f(t.objectStore('parts'));t.oncomplete=()=>ok(q?.result);t.onerror=t.onabort=()=>no(t.error||q?.error)})},
+  parse(buf){
+    const td=new TextDecoder();if(buf.byteLength<100||td.decode(new Uint8Array(buf,0,8))!=='GHCHOUSE')throw Error('is not a 3D house file');
+    const n=new DataView(buf).getUint32(8,true);if(n>2e6||12+n>buf.byteLength)throw Error('is damaged. Try getting a fresh copy');let hd;try{hd=JSON.parse(td.decode(new Uint8Array(buf,12,n)))}catch{throw Error('is damaged. Try getting a fresh copy')}
+    if(hd.v!==1)throw Error('was made for a newer version of the app. Update the app first');
+    const want=['plain','spin',...Array.from({length:TURNS},(_,i)=>SIDE(i))],known=VIEWDATA.house.parts,files={};let at=12+n;for(const [f,len] of hd.files||[]){files[f]=buf.slice(at,at+len);at+=len}
+    if(at!==buf.byteLength||want.some(f=>!files[f]?.byteLength)||!Array.isArray(hd.parts)||hd.parts.length>18||hd.parts.some(p=>!known.includes(p)))throw Error('is damaged. Try getting a fresh copy');
+    const spec=hd.parts.map((_,i)=>Math.max(0,Math.min(1,+hd.spec?.[i]||0))),seen={};for(const p of hd.parts)seen[p]=Array.from({length:TURNS},(_,i)=>+hd.seen?.[p]?.[i]||0);
+    return{meta:{parts:hd.parts,spec,seen},made:/^\d{4}-\d\d-\d\d$/.test(hd.made)?hd.made:'',files}},
+  async save(job,buf,name){const h=this.parse(buf);await(await openPack(h.files['00'],h.meta))[0]();await this.clear(job);
+    await this.tx('readwrite',s=>{for(const f in h.files)s.put({id:job+'/'+f,job,buf:h.files[f]});return s.put({id:job+'/meta',job,meta:h.meta,made:h.made,name:String(name).slice(0,120),size:buf.byteLength})})},
+  async load(job){const r=await this.tx('readonly',s=>s.get(job+'/meta'));if(!r)return null;const read=async n=>{const p=await this.tx('readonly',s=>s.get(job+'/'+n));if(!p)throw Error('missing');return p.buf};
+    return{name:r.name,made:r.made,size:r.size,view:turning(r.meta,read,false),plain:URL.createObjectURL(new Blob([await read('plain')],{type:'image/jpeg'}))}},
+  async clear(job){const k=await this.tx('readonly',s=>s.index('job').getAllKeys(job));if(k.length)await this.tx('readwrite',s=>{for(const i of k)s.delete(i)})},
+  // The same file back again, for a job backup.
+  async bytes(job){const all=await this.tx('readonly',s=>s.index('job').getAll(job)),m=all.find(x=>x.id.endsWith('/meta'));if(!m)return null;const f=all.filter(x=>x!==m).map(x=>[x.id.slice(job.length+1),x.buf]),hd=new TextEncoder().encode(JSON.stringify({v:1,made:m.made,...m.meta,files:f.map(([n,b])=>[n,b.byteLength])})),len=new Uint8Array(4);new DataView(len.buffer).setUint32(0,hd.length,true);
+    return{name:m.name,buf:await new Blob(['GHCHOUSE',len,hd,...f.map(x=>x[1])]).arrayBuffer()}}
 };
 // Drag to turn, pinch or wheel to zoom, tap to pick a part.
 class Viewer {
@@ -88,7 +113,7 @@ class Viewer {
   set(a){const b=this.idx();this.ang=a;if(this.idx()!==b){this.ol.classList.remove('show');this.show()}}
   turnTo(to,ms=420){ cancelAnimationFrame(this.anim);const from=this.ang,t0=performance.now();if(matchMedia('(prefers-reduced-motion:reduce)').matches||!this.H.small.length){this.ang=to;this.show();return this.settle()}
     this.H.fetchAll();const step=t=>{const k=Math.min(1,(t-t0)/ms);this.set(from+(to-from)*(1-(1-k)**3));if(k<1)this.anim=requestAnimationFrame(step);else{this.anim=0;this.settle()}};this.anim=requestAnimationFrame(step) }
-  face(part){ const v=VIEWDATA.house.seen?.[part];if(this.k!=='ext'||!v)return;const mx=Math.max(...v),i=this.idx();if(v[i]>=mx*.12)return;
+  face(part){ const v=this.H.meta?.seen?.[part];if(this.k!=='ext'||!v?.some(Boolean))return;const mx=Math.max(...v),i=this.idx();if(v[i]>=mx*.12)return;
     let best=0,bs=-1e9;const n=this.H.turns;for(let j=0;j<n;j++){const far=Math.min((j-i+n)%n,(i-j+n)%n),s=v[j]/mx-far*.03;if(s>bs){bs=s;best=j}}let d=((best-i)%n+n)%n;if(d>n/2)d-=n;this.reset();this.turnTo(i+d,900) }
   flash(part){ const f=this.shown;if(!f)return;f.outline(this.ol,part);this.ol.classList.add('show');clearTimeout(this.ot);this.ot=setTimeout(()=>this.ol.classList.remove('show'),900) }
   place(){ const b=this.stage.getBoundingClientRect(),W=b.width,Hh=b.height;this.z=Math.max(1,Math.min(6,this.z));this.x=Math.min(0,Math.max(W-W*this.z,this.x));this.y=Math.min(0,Math.max(Hh-Hh*this.z,this.y));

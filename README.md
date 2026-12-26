@@ -31,4 +31,4 @@ Upload the files the release lists, `index.html` last. People who have the app o
 The notice depends on two lines near the top of `index.html`: raise `APP_VERSION` and describe the change in `APP_NOTES` with every release, however small.
 
 ## Testing before a release
-New versions go to a separate `g-home-test` repository first: https://kf5wzd.github.io/g-home-test/. It keeps its own jobs and shows a Test version tag. Once approved, upload the same files to `g-home`. Both repositories are public, so never upload a customer's plans or job files to either one.
+New versions go to a separate `g-home-test` repository first: https://kf5wzd.github.io/g-home-test/. It keeps its own jobs and shows a Test version tag. Once approved, upload the same files to `g-home`. Both repositories are public, so never upload a customer's plans, 3D house files (`.house`) or job files to either one.
