@@ -1,6 +1,6 @@
 // Photo-style views. Each one was rendered once in 3D and split into light, shine and texture layers,
 // so any part can be given a new finish right in the browser.
-const VIEWDATA = {"house": {"w": 1600, "h": 860, "parts": ["roof", "siding", "trim", "door", "wframe", "column", "gutter", "down", "fascia", "drip", "pceil", "cport", "pframe", "french", "sdoor"], "spec": [0.07, 0.035, 0.04, 0.05, 0.05, 0.035, 0.06, 0.06, 0.045, 0.06, 0.05, 0.035, 0.05, 0.05, 0.05], "max": {"B": 1, "L": 1, "G": 1}, "seen": {"roof": [117314, 120327, 118317, 101399, 61022, 22031, 3518, 52942, 109039, 142430, 152971, 154500, 153839, 148410, 128098, 88130, 29261, 4436, 26346, 77548, 109415, 118885, 118728, 116168], "siding": [60100, 59825, 66035, 86839, 114048, 123527, 118452, 127392, 119988, 106788, 105604, 97115, 85756, 80246, 85360, 102840, 118536, 114869, 110768, 89856, 68258, 54578, 55126, 56579], "trim": [24306, 24602, 26466, 29820, 33919, 33604, 35880, 41828, 37501, 32547, 27249, 23530, 21666, 23773, 26015, 27067, 29351, 22893, 24932, 26029, 26362, 24663, 23606, 24382], "door": [5091, 3018, 2464, 2258, 496, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 882, 2507, 3765, 3115, 5029], "wframe": [8751, 8349, 6861, 6151, 4952, 2958, 3324, 7169, 8336, 8528, 8083, 7612, 6965, 6389, 5389, 3285, 2187, 1439, 1490, 4648, 5232, 7026, 8026, 9136], "column": [17504, 18493, 16846, 13387, 7114, 7077, 125, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3607, 3599, 9890, 13808, 16751, 17964, 16679], "gutter": [6912, 6676, 6075, 4697, 2554, 304, 404, 4246, 7689, 9776, 10652, 10803, 10761, 10283, 8963, 6514, 2967, 301, 900, 3653, 5529, 6569, 6873, 6942], "down": [3133, 3259, 3656, 3570, 3245, 2206, 2758, 2558, 2273, 1956, 1652, 1604, 1627, 1613, 2197, 2419, 2577, 2286, 2392, 3081, 3729, 3427, 3187, 3102], "fascia": [12666, 13760, 17409, 21276, 25739, 26604, 24469, 23389, 18841, 14051, 11230, 10940, 10972, 11857, 15315, 19491, 22637, 22847, 23531, 23043, 19428, 15677, 13177, 12501], "drip": [5014, 5223, 6048, 7124, 8474, 9153, 9057, 8188, 6500, 4659, 3561, 3204, 3350, 3873, 5160, 6738, 7908, 8446, 8045, 7682, 6550, 5536, 5047, 4887], "pceil": [0, 0, 0, 50, 181, 97, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 153, 100, 25, 0, 0, 0], "cport": [7418, 4560, 3406, 1403, 0, 0, 0, 0, 1201, 3207, 4436, 6863, 11419, 15191, 21991, 33488, 41335, 41105, 40350, 37656, 29306, 20084, 14626, 12019], "pframe": [7322, 10224, 16621, 22648, 24688, 17479, 19334, 14719, 7854, 3139, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 635, 2412, 4291, 5568], "french": [802, 1241, 1253, 877, 1427, 720, 0, 1437, 2932, 3638, 4927, 5968, 5312, 3914, 3437, 2089, 698, 0, 0, 0, 0, 0, 0, 205], "sdoor": [2937, 3852, 4940, 5013, 3448, 0, 755, 880, 715, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 445, 776, 1294, 2036]}}, "kitchen": {"w": 1600, "h": 860, "parts": ["cab", "island", "ctop", "itop", "splash", "grout", "wall", "ceil", "floor", "itrim", "iframe", "hood", "range", "fridge", "pendant", "pull", "faucet"], "spec": [0.045, 0.045, 0.05, 0.05, 0.055, 0.01, 0.02, 0.01, 0.05, 0.04, 0.04, 0.25, 0.5, 0.5, 0.5, 0.5, 0.5], "max": {"B": 1.2, "L": 2.3895983695983887, "G": 3.8830723762512207}}};
+const VIEWDATA = {"house": {"w": 1600, "h": 860, "parts": ["roof", "siding", "trim", "door", "wframe", "column", "gutter", "down", "fascia", "drip", "pceil", "cport", "pframe", "french", "sdoor"], "spec": [0.07, 0.035, 0.04, 0.05, 0.05, 0.035, 0.06, 0.06, 0.045, 0.06, 0.05, 0.035, 0.05, 0.05, 0.05], "max": {"B": 1, "L": 1, "G": 1}, "seen": {"roof": [117314, 120327, 118317, 101399, 61022, 22031, 3518, 52942, 109039, 142430, 152971, 154500, 153839, 148410, 128098, 88130, 29261, 4436, 26346, 77548, 109415, 118885, 118728, 116168], "siding": [60100, 59825, 66035, 86839, 114048, 123527, 118452, 127392, 119988, 106788, 105604, 97115, 85756, 80246, 85360, 102840, 118536, 114869, 110768, 89856, 68258, 54578, 55126, 56579], "trim": [24306, 24602, 26466, 29820, 33919, 33604, 35880, 41828, 37501, 32547, 27249, 23530, 21666, 23773, 26015, 27067, 29351, 22893, 24932, 26029, 26362, 24663, 23606, 24382], "door": [5091, 3018, 2464, 2258, 496, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 882, 2507, 3765, 3115, 5029], "wframe": [8751, 8349, 6861, 6151, 4952, 2958, 3324, 7169, 8336, 8528, 8083, 7612, 6965, 6389, 5389, 3285, 2187, 1439, 1490, 4648, 5232, 7026, 8026, 9136], "column": [17504, 18493, 16846, 13387, 7114, 7077, 125, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3607, 3599, 9890, 13808, 16751, 17964, 16679], "gutter": [6912, 6676, 6075, 4697, 2554, 304, 404, 4246, 7689, 9776, 10652, 10803, 10761, 10283, 8963, 6514, 2967, 301, 900, 3653, 5529, 6569, 6873, 6942], "down": [3133, 3259, 3656, 3570, 3245, 2206, 2758, 2558, 2273, 1956, 1652, 1604, 1627, 1613, 2197, 2419, 2577, 2286, 2392, 3081, 3729, 3427, 3187, 3102], "fascia": [12666, 13760, 17409, 21276, 25739, 26604, 24469, 23389, 18841, 14051, 11230, 10940, 10972, 11857, 15315, 19491, 22637, 22847, 23531, 23043, 19428, 15677, 13177, 12501], "drip": [5014, 5223, 6048, 7124, 8474, 9153, 9057, 8188, 6500, 4659, 3561, 3204, 3350, 3873, 5160, 6738, 7908, 8446, 8045, 7682, 6550, 5536, 5047, 4887], "pceil": [0, 0, 0, 50, 181, 97, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 153, 100, 25, 0, 0, 0], "cport": [7418, 4560, 3406, 1403, 0, 0, 0, 0, 1201, 3207, 4436, 6863, 11419, 15191, 21991, 33488, 41335, 41105, 40350, 37656, 29306, 20084, 14626, 12019], "pframe": [7322, 10224, 16621, 22648, 24688, 17479, 19334, 14719, 7854, 3139, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 635, 2412, 4291, 5568], "french": [802, 1241, 1253, 877, 1427, 720, 0, 1437, 2932, 3638, 4927, 5968, 5312, 3914, 3437, 2089, 698, 0, 0, 0, 0, 0, 0, 205], "sdoor": [2937, 3852, 4940, 5013, 3448, 0, 755, 880, 715, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 445, 776, 1294, 2036]}, "off": ["gutter", "down", "pframe", "sdoor"]}, "kitchen": {"w": 1600, "h": 860, "parts": ["cab", "island", "ctop", "itop", "splash", "grout", "wall", "ceil", "floor", "itrim", "iframe", "hood", "range", "fridge", "pendant", "pull", "faucet"], "spec": [0.045, 0.045, 0.05, 0.05, 0.055, 0.01, 0.02, 0.01, 0.05, 0.04, 0.04, 0.25, 0.5, 0.5, 0.5, 0.5, 0.5], "max": {"B": 1.2, "L": 2.3895983695983887, "G": 3.8830723762512207}, "off": ["fridge", "range", "hood", "faucet", "pull", "splash"]}};
 const VIEWVER = '1.3.0', TURNS = 24;
 const FINISH = { // finishes that are more than a flat color; everything else is treated as paint
   wood:['Natural cedar','Dark walnut','Natural oak','Hickory','Walnut','Butcher block','White oak','Natural hickory','Medium brown','Gray wash'],
@@ -21,13 +21,28 @@ class Layered {
     const put=async(f,to,chan)=>{const im=new Image();im.src=urls[f];await im.decode();cx.clearRect(0,0,w,h);cx.drawImage(im,0,0);const p=cx.getImageData(0,0,w,h).data;for(let i=0;i<N;i++)for(let c=0;c<chan;c++)a[i*16+to+c]=p[i*4+c]};
     await put('base',0,3);await put('light',3,3);await put('shine',6,3);await put('wood',9,1);await put('vein',10,1);await put('fleck',11,1);
     await put('parts2',15,1);{const im=new Image();im.src=urls.parts;await im.decode();cx.clearRect(0,0,w,h);cx.drawImage(im,0,0);const p=cx.getImageData(0,0,w,h).data;for(let i=0;i<N;i++){a[i*16+12]=Math.round(p[i*4]/13);a[i*16+14]=Math.round(p[i*4+1]/13);a[i*16+13]=p[i*4+2]}}
+    if(urls.own){ // what is behind removable parts: keep only those pixels
+      const im=new Image();im.src=urls.own;await im.decode();cx.clearRect(0,0,w,h);cx.drawImage(im,0,0);const p=cx.getImageData(0,0,w,h).data,l=[];for(let i=0;i<N;i++)if(p[i*4]>9)l.push(i);
+      const n=l.length,own=new Uint8Array(n),cov=new Uint8Array(n),fade=new Uint8Array(n),b=new Uint8Array(n*16);l.forEach((i,k)=>{own[k]=Math.round(p[i*4]/20)-1;cov[k]=Math.round(p[i*4+1]/80);fade[k]=p[i*4+2];b.set(a.subarray(i*16,i*16+16),k*16)});
+      this.a=null;this.cut={idx:Uint32Array.from(l),own,cov,fade,b,max:this.d.max};return this}
     const lut=M=>Float32Array.from({length:256},(_,i)=>(i/255)**2.2*M); this.lb=lut(this.d.max.B);this.ll=lut(this.d.max.L);this.ls=lut(this.d.max.G);
-    const n=new Uint32Array(parts.length);
+    this.list();this.out=new ImageData(w,h); this.look=parts.map(()=>null); this.fresh=true; return this;
+  }
+  // Which pixels belong to each part.
+  list(){
+    const {w,h,parts}=this.d,N=w*h,a=this.a,n=new Uint32Array(parts.length);
     for(let j=0;j<a.length;j+=16){if(a[j+12]<n.length)n[a[j+12]]++;if(a[j+14]<n.length)n[a[j+14]]++}
     this.px=[...n].map(k=>new Uint32Array(k)); n.fill(0);
     for(let i=0,j=0;i<N;i++,j+=16){const p=a[j+12],q=a[j+14];if(p<n.length)this.px[p][n[p]++]=i;if(q<n.length)this.px[q][n[q]++]=i}
-    this.out=new ImageData(w,h); this.look=parts.map(()=>null); this.fresh=true; return this;
   }
+  // Take parts off the picture. `gone` names them, `cut` holds what is behind them, `front` says what still stands in front (1 pendants, 2 island).
+  strip(gone,cut=this.cut,front=0){
+    const key=cut&&gone.length?cut.id+gone.join():'';if((this.sk||'')===key)return this;const a=this.a;
+    if(this.was){for(let k=0;k<this.was.idx.length;k++)a.set(this.was.b.subarray(k*16,k*16+16),this.was.idx[k]*16);this.was=null}
+    if(key){const on=cut.names.map(p=>gone.includes(p)),l=[];for(let k=0;k<cut.idx.length;k++)if(on[cut.own[k]]&&!(cut.cov[k]&front)&&(!cut.fade[k]||(a[cut.idx[k]*16+12]===cut.b[k*16+12]&&a[cut.idx[k]*16+14]===cut.b[k*16+14])))l.push(k);
+      const was={idx:new Uint32Array(l.length),b:new Uint8Array(l.length*16)},M=this.d.max,tb=['B','L','G'].map(c=>Uint8ClampedArray.from({length:256},(_,i)=>i*(cut.max[c]/M[c])**(1/2.2)));
+      l.forEach((k,n)=>{const i=cut.idx[k],j=i*16,q=k*16;was.idx[n]=i;was.b.set(a.subarray(j,j+16),n*16);const f=cut.fade[k]/252;for(let c=0;c<16;c++){const v=c<9?tb[c/3|0][cut.b[q+c]]:cut.b[q+c];a[j+c]=f&&c<12?v+(a[j+c]-v)*f+.5:v}});this.was=was}
+    this.sk=key;this.list();this.fresh=true;return this}
   // choices: {part:[hex,kind]}. Parts without a choice show as plain, unpainted white.
   set(choices){
     const {parts,spec}=this.d, todo=[];
@@ -69,10 +84,17 @@ const SIDE=i=>String(i).padStart(2,'0');
 // other side; one small set ("sky") covers every side and step while it moves. Views are keyed step*100+side.
 const REST=[0,3,5], SKYFILES=['sky',...[3,5].flatMap(u=>Array.from({length:TURNS/2},(_,i)=>`u${u}-${SIDE(i*2)}`))], FILE=k=>k<100?SIDE(k):`u${k/100|0}-${SIDE(k%100)}`;
 // An outside view that can be turned. `read(name)` gives the bytes of one side ("00" to "23") or of the small turning set ("spin").
-const turning=(meta,read,ahead)=>({turns:TURNS,meta,sky:!!meta.sky,full:new Map,small:[],up:new Map,wait:new Map,
-  frame(i){return this.full.get(i)||(i<100?this.small[i]:this.up.get(i))},
-  load(i=0){if(this.full.has(i))return Promise.resolve(this.full.get(i));if(!this.wait.has(i))this.wait.set(i,read(FILE(i)).then(b=>openPack(b,meta)).then(f=>f[0]()).then(L=>{this.full.set(i,L);for(const k of this.full.keys())if(this.full.size>3&&k!==i)this.full.delete(k);return L}).finally(()=>this.wait.delete(i)));return this.wait.get(i)},
-  spin(){return this.sp??=(async()=>{const f=await openPack(await read('spin'),meta);for(let i=0;i<f.length;i++){this.small[i]=await f[i]();if(i%3===2)await new Promise(r=>setTimeout(r))}})().catch(()=>{this.sp=null})},
+// Parts in meta.off can be taken off; packs "b00" to "b23" and "bspin" hold what is behind them.
+const openCut=async(b,meta,k)=>Promise.all((await openPack(b,meta)).map(async f=>{const c=(await f()).cut;c.names=meta.off;c.id='c';return c}));
+const turning=(meta,read,ahead)=>({turns:TURNS,meta,sky:!!meta.sky,full:new Map,small:[],up:new Map,wait:new Map,g:[],
+  // The screen door goes along with the screens around it.
+  drop(parts){this.g=(meta.off||[]).filter(p=>parts.includes(p)||(p==='sdoor'&&parts.includes('pframe')));if(this.g.length&&this.small.length)this.thin()},
+  ok(L){return !!L&&(!this.g.length||!!L.cut||!!L.whole)},
+  frame(i){const L=this.full.get(i),s=i<100?this.small[i]:this.up.get(i);if(s&&i<100&&this.cuts)s.cut??=this.cuts[i];const f=this.ok(L)?L:this.ok(s)?s:L||s;return i<100?f?.strip(this.g):f},
+  thin(){return this.th??=read('bspin').then(b=>openCut(b,meta)).then(c=>{this.cuts=c}).catch(()=>{this.th=null})},
+  async clear(i,L){if(i<100&&this.g.length&&!L.cut)try{L.cut=(await openCut(await read('b'+SIDE(i)),meta))[0]}catch{L.whole=true}return L},
+  load(i=0){if(this.full.has(i))return this.clear(i,this.full.get(i));if(!this.wait.has(i))this.wait.set(i,read(FILE(i)).then(b=>openPack(b,meta)).then(f=>f[0]()).then(L=>this.clear(i,L)).then(L=>{this.full.set(i,L);for(const k of this.full.keys())if(this.full.size>3&&k!==i)this.full.delete(k);return L}).finally(()=>this.wait.delete(i)));return this.wait.get(i)},
+  spin(){return this.sp??=(async()=>{const f=await openPack(await read('spin'),meta);for(let i=0;i<f.length;i++){this.small[i]=await f[i]();if(i%3===2)await new Promise(r=>setTimeout(r))}if(this.g.length)await this.thin()})().catch(()=>{this.sp=null})},
   // Gets the small raised set ready, nearest sides first. Resolves as soon as side i can tilt all the way up.
   lift(i){if(!this.sky)return Promise.reject();return this.lf??=new Promise((ok,no)=>{(async()=>{const f=await openPack(await read('sky'),meta),far=j=>Math.min((j-i+TURNS)%TURNS,(i-j+TURNS)%TURNS),l=[];
       for(let j=0;j<TURNS;j++)for(let u=1;u<6;u++)l.push([u,j]);l.sort((a,b)=>far(a[1])-far(b[1])||a[0]-b[0]);
@@ -81,8 +103,13 @@ const turning=(meta,read,ahead)=>({turns:TURNS,meta,sky:!!meta.sky,full:new Map,
 const webSide=async n=>{const r=await fetch(`house360-${n}.bin?v=${VIEWVER}`);if(!r.ok)throw Error(n);return r.arrayBuffer()};
 const EXAMPLE = turning(VIEWDATA.house,webSide,true);
 const HOUSE = { ext:EXAMPLE,
-  kit:{turns:1,full:new Map,frame(){return this.full.get(0)},spin(){return Promise.resolve()},fetchAll(){},
-    load(){return this.w??=(async()=>{const u={};for(const f of['base','light','shine','wood','vein','fleck'])u[f]=`render-kitchen-${f}.webp`;for(const f of['parts','parts2'])u[f]=`render-kitchen-${f}.png`;const L=await new Layered(VIEWDATA.kitchen).build(u);this.full.set(0,L);return L})().catch(e=>{this.w=null;throw e})}}
+  // The kitchen has a picture for each mix of island and pendants. Everything else that can come off is patched from two more.
+  kit:{turns:1,full:new Map,cuts:{},g:[],spin(){return Promise.resolve()},fetchAll(){},ok(L){return !!L},
+    drop(parts){this.g=VIEWDATA.kitchen.off.filter(p=>parts.includes(p));this.v=(parts.includes('pendant')?'p':'')+(parts.includes('island')?'i':'');this.c=!this.g.length?'':this.g.includes('splash')?'a1':'a0'},
+    frame(){const L=this.full.get(this.v);if(!L||(this.c&&!this.cuts[this.c]))return null;return L.strip(this.g,this.cuts[this.c],(this.v.includes('p')?0:1)|(this.v.includes('i')?0:2))},
+    async bin(n){const r=await fetch(`render-kitchen-${n}.bin?v=1.7.0`);if(!r.ok)throw Error(n);return(await openPack(await r.arrayBuffer(),VIEWDATA.kitchen))[0]()},
+    async load(){const v=this.v,c=this.c;if(!this.full.has(v)){let L;if(v)L=await this.bin(v);else{const u={};for(const f of['base','light','shine','wood','vein','fleck'])u[f]=`render-kitchen-${f}.webp`;for(const f of['parts','parts2'])u[f]=`render-kitchen-${f}.png`;L=await new Layered(VIEWDATA.kitchen).build(u)}this.full.clear();this.full.set(v,L)}
+      if(c&&!this.cuts[c]){const x=(await this.bin(c)).cut;x.names=VIEWDATA.kitchen.off;x.id=c;this.cuts[c]=x}return this.full.get(v)}}
 };
 // A house made from a customer's own plans. It arrives as one file and is kept in this browser with the job.
 const HouseFile = {
@@ -94,8 +121,8 @@ const HouseFile = {
     if(hd.v!==1)throw Error('was made for a newer version of the app. Update the app first');
     const want=['plain','spin',...Array.from({length:TURNS},(_,i)=>SIDE(i))],known=VIEWDATA.house.parts,files={};let at=12+n;for(const [f,len] of hd.files||[]){files[f]=buf.slice(at,at+len);at+=len}
     if(at!==buf.byteLength||want.some(f=>!files[f]?.byteLength)||!Array.isArray(hd.parts)||hd.parts.length>18||hd.parts.some(p=>!known.includes(p)))throw Error('is damaged. Try getting a fresh copy');
-    const sky=hd.sky===1&&SKYFILES.every(f=>files[f]?.byteLength);const spec=hd.parts.map((_,i)=>Math.max(0,Math.min(1,+hd.spec?.[i]||0))),seen={};for(const p of hd.parts)seen[p]=Array.from({length:TURNS},(_,i)=>+hd.seen?.[p]?.[i]||0);
-    return{meta:{parts:hd.parts,spec,seen,...sky&&{sky:1}},made:/^\d{4}-\d\d-\d\d$/.test(hd.made)?hd.made:'',files}},
+    const off=Array.isArray(hd.off)&&files.bspin?.byteLength&&want.slice(2).every(f=>files['b'+f]?.byteLength)?hd.off.filter(p=>known.includes(p)):[];const sky=hd.sky===1&&SKYFILES.every(f=>files[f]?.byteLength);const spec=hd.parts.map((_,i)=>Math.max(0,Math.min(1,+hd.spec?.[i]||0))),seen={};for(const p of hd.parts)seen[p]=Array.from({length:TURNS},(_,i)=>+hd.seen?.[p]?.[i]||0);
+    return{meta:{parts:hd.parts,spec,seen,...sky&&{sky:1},...off.length&&{off}},made:/^\d{4}-\d\d-\d\d$/.test(hd.made)?hd.made:'',files}},
   async save(job,buf,name){const h=this.parse(buf);await(await openPack(h.files['00'],h.meta))[0]();await this.clear(job);
     await this.tx('readwrite',s=>{for(const f in h.files)s.put({id:job+'/'+f,job,buf:h.files[f]});return s.put({id:job+'/meta',job,meta:h.meta,made:h.made,name:String(name).slice(0,120),size:buf.byteLength})})},
   async load(job){const r=await this.tx('readonly',s=>s.get(job+'/meta'));if(!r)return null;const read=async n=>{const p=await this.tx('readonly',s=>s.get(job+'/'+n));if(!p)throw Error('missing');return p.buf};
@@ -111,7 +138,7 @@ class Viewer {
     this.stage=el.querySelector('.stage');this.pic=el.querySelector('.pic');this.ol=el.querySelector('.ol');this.touch();
     const on=(t,f)=>this.stage.addEventListener(t,f.bind(this),{passive:false});on('pointerdown',this.down);on('pointermove',this.move);on('pointerup',this.up);on('pointercancel',this.up);on('wheel',this.wheel);on('gesturestart',e=>e.preventDefault());on('dblclick',e=>e.preventDefault());
     el.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{const v=b.dataset.v;if(v==='l'||v==='r')this.turnTo(Math.round(this.ang)+(v==='l'?-2:2));if(v==='t')this.tiltTo(REST[(REST.indexOf(this.rest())+1)%3]);if(v==='in')this.zoom(1.5);if(v==='out')this.zoom(1/1.5)});
-    this.label();this.show();this.H.load(this.key()).then(()=>{this.show();this.H.spin();if(this.lv)this.H.lift(this.idx()).catch(()=>{})},()=>o.fail?.()); }
+    this.H.drop(o.gone?.()||[]);this.label();if(this.H.ok(this.H.frame(this.key())))this.show();this.H.load(this.key()).then(()=>{this.show();this.H.spin();if(this.lv)this.H.lift(this.idx()).catch(()=>{})},()=>o.fail?.()); }
   live(){return this.el.isConnected}
   idx(){const n=this.H.turns;return((Math.round(this.ang)%n)+n)%n}
   key(){return Math.round(this.lv)*100+this.idx()}

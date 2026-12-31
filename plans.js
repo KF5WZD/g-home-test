@@ -1,5 +1,5 @@
 // House plans: PDFs, photos and sketches, kept in this browser with the job they belong to. Nothing here is ever sent anywhere.
-const PLANKIND = {set:'Full plan set',floor:'Floor plan',front:'Front',back:'Back',left:'Left side',right:'Right side',roof:'Roof',site:'Site plan',other:'Other'};
+const PLANKIND = {set:'Full plan set',floor:'Floor plan',elev:'Elevations',front:'Front',back:'Back',left:'Left side',right:'Right side',roof:'Roof',site:'Site plan',other:'Other'};
 const Plans = {
   max:60*1048576,
   open(){return this.db??=new Promise((ok,no)=>{const r=indexedDB.open(PRE.slice(0,-1)+'-plans',1);r.onupgradeneeded=()=>r.result.createObjectStore('plans',{keyPath:'id'}).createIndex('job','job');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);r.onblocked=()=>no(Error('blocked'))}).catch(e=>{this.db=null;throw e})},
@@ -12,7 +12,7 @@ const Plans = {
   sniff(buf){const b=new Uint8Array(buf,0,Math.min(1024,buf.byteLength)),s=String.fromCharCode(...b);
     if(s.includes('%PDF-'))return'application/pdf';if(b[0]===0xFF&&b[1]===0xD8)return'image/jpeg';if(s.slice(1,4)==='PNG')return'image/png';if(s.slice(0,4)==='RIFF'&&s.slice(8,12)==='WEBP')return'image/webp';
     if(s.slice(4,8)==='ftyp'&&/heic|heix|mif1|msf1|hevc/.test(s.slice(8,24)))return'image/heic';return''},
-  guess(n){n=n.toLowerCase();return/floor|layout/.test(n)?'floor':/front/.test(n)?'front':/rear|back/.test(n)?'back':/left/.test(n)?'left':/right/.test(n)?'right':/roof/.test(n)?'roof':/site|plot|survey/.test(n)?'site':'floor'},
+  guess(n){n=n.toLowerCase();return/elev/.test(n)?'elev':/floor|layout/.test(n)?'floor':/front/.test(n)?'front':/rear|back/.test(n)?'back':/left/.test(n)?'left':/right/.test(n)?'right':/roof/.test(n)?'roof':/site|plot|survey/.test(n)?'site':'floor'},
   // Checks a file and makes its small picture. Throws a message a person can act on.
   async make(buf,name,job,extra={}){
     if(buf.byteLength>this.max)throw Error('is over 60 MB. Try a smaller copy');

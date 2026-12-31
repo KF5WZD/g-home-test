@@ -13,17 +13,21 @@ Live site, once GitHub Pages is on: https://kf5wzd.github.io/g-home/
 |---|---|
 | `index.html` | The app. Changes with almost every release. |
 | `schedule.js` | The list of areas and selection items. |
+| `inside.js` | The questions on the Inside sheet: whole-building standards, room types and what each room needs. |
 | `sample.js` | A made-up example job, added only on request. |
 | `render.js`, `render-*` | The photo-style views, the kitchen layers and the example pictures. |
 | `house360-*` | The house from 24 sides, plus a small set used while it turns. A 3D house file can also carry views from above. |
+| `house360-b*` | What is behind the gutters, downspouts and patio screens, for when they are set to N/A. |
+| `render-kitchen-*.bin` | The example kitchen without the items that can be set to N/A. |
 | `plans.js`, `pdf-*.mjs`, `PDFJS-LICENSE.txt` | House plan uploads and the PDF reader. |
 | `store.js` | Saves jobs in the browser. |
+| `share.js` | Locks and sends what a customer link needs. |
 | `sw.js` | Offline support. |
 | `manifest.webmanifest`, `icon-*.png`, `apple-touch-icon.png` | Home screen install. |
 | `barlow-*.woff2`, `FONT-LICENSE.txt` | Lettering and its license. |
 
 ## Where jobs are kept
-Only in the browser on each person's device. Nothing is sent to GitHub or anyone else. More > Save file makes a copy that More > Open file loads on another device. This repository is public, so never upload a saved job file to it.
+In the browser on each person's device. Nothing is sent to GitHub. When a customer link is made, that job's 3D house and choices are locked and copied to the online storage connected under More. The key is only in the link. Plans, suppliers and notes are never sent. More > Save file makes a copy that More > Open file loads on another device. This repository is public, so never upload a saved job file to it.
 
 ## Updating
 Upload the files the release lists, `index.html` last. People who have the app open see a banner and tap **Update now**.

@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#a8341c">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Gill Home">
 <meta property="og:title" content="Gill Home Construction"><meta property="og:description" content="Home selection planner"><meta property="og:image" content="https://kf5wzd.github.io/g-home/icon-512.png">
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
-<script>var APP_VERSION="1.6.0",APP_NOTES="New: look down at the house from above. Drag the house downward or tap From above. Tap again to look straight down at the roof.";</script>
+<script>if(!location.hash.startsWith("#c="))document.write('<link rel="manifest" href="manifest.webmanifest">')</script><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script>var APP_VERSION="1.9.0",APP_NOTES="New: an Inside sheet on the House screen. It collects what is needed for a 3D walkthrough, room by room, and shows what is still missing.";</script>
 <style>
 @font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url(barlow-latin-400-normal.woff2)}
 @font-face{font-family:Barlow;font-weight:600;font-display:swap;src:url(barlow-latin-600-normal.woff2)}
@@ -143,6 +143,15 @@ label{display:block;font-size:14px;color:var(--soft)}label>input,label>textarea,
 .sign h3{font:600 17px/1.3 Barlow,sans-serif}
 dialog{border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:22px;width:min(480px,calc(100vw - 32px))}
 dialog::backdrop{background:#0009}dialog form{display:grid;gap:12px}dialog h2{font-size:26px}
+.share{border-bottom:1px solid var(--line);padding-bottom:26px}.share .lead{max-width:62ch}.need{list-style:none;margin:12px 0 16px;padding:0;max-width:560px}.need li{display:flex;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);min-height:46px}.need li span{color:var(--soft)}.need li.ok b{font-weight:400}.need li.ok span{color:var(--ok);font-weight:600}
+.inc{background:var(--field);border-radius:8px;padding:14px 16px 4px;margin:0 0 18px}.inc h3{font-size:22px;margin-bottom:6px}.inc .ord{padding-block:10px;flex-wrap:wrap}.inc .ord>div:first-child{flex:1 1 220px}.inc .dot{display:inline-block;vertical-align:-3px;margin-right:6px}
+.btn:disabled{opacity:.45;cursor:default}.locked{font-weight:600;color:var(--soft)}
+@media(max-width:600px){.scene .seg button{padding-inline:clamp(8px,3.4vw,18px)}}
+.inside .gap{margin:34px 0 8px;scroll-margin-top:64px}.inside h4{font:600 17px/1.3 Barlow,sans-serif;margin:18px 0 8px}.inside h4+.small{margin:-4px 0 10px}.inside .need{margin-bottom:12px}.inside span.ok{color:var(--ok);font-weight:600}
+.room{border-top:1px solid var(--line);scroll-margin-top:56px;max-width:900px}.room:last-of-type{border-bottom:1px solid var(--line)}.room[open]{padding-bottom:18px}.room summary{display:flex;align-items:center;gap:12px;min-height:54px;cursor:pointer;list-style:none}.room summary::-webkit-details-marker{display:none}.room summary b{font-size:18px;font-weight:600;flex:1;overflow-wrap:anywhere}.room summary::after{content:"";width:9px;height:9px;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px);flex:none;margin-right:4px}.room[open] summary::after{transform:rotate(-135deg) translate(-2px,-2px)}
+.fields{display:grid;gap:14px;margin-bottom:14px}@media(min-width:640px){.fields{grid-template-columns:1fr 1fr;column-gap:20px}.fields .wide,.fields fieldset{grid-column:1/-1}}.fields select+input{margin-top:8px}.fields .need1 select,.need1 .picks{border-left:4px solid var(--red)}.need1 .picks{padding-left:10px}
+fieldset{border:0;padding:0;margin:0}legend{font-size:14px;color:var(--soft);padding:0;margin-bottom:6px}.picks{display:flex;flex-wrap:wrap;gap:8px}.picks button{min-height:44px;padding:6px 14px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}.picks button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}.addroom{margin-top:22px;max-width:440px}
+body.guest #job,body.guest #editjob,body.guest #newjob,body.guest #sug{display:none!important}body.guest header .w{padding-block:4px;min-height:34px}body.guest #saved{flex:1}
 #toast{position:fixed;left:16px;right:16px;bottom:76px;margin:auto;max-width:440px;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:12px;z-index:9}
 #toast button{border:0;background:none;font-weight:700;text-decoration:underline;min-height:40px}
 </style>
@@ -161,13 +170,16 @@ dialog::backdrop{background:#0009}dialog form{display:grid;gap:12px}dialog h2{fo
 <input type="file" id="pfile" accept="application/pdf,image/*,.pdf" multiple hidden><input type="file" id="pcam" accept="image/*" capture="environment" hidden>
 <dialog id="idlg" aria-labelledby="ih"><h2 id="ih">Open job file</h2><p id="itext" style="margin:10px 0 16px"></p><div class="row" id="ibtn"></div></dialog>
 <input type="file" id="hfile" hidden><input type="file" id="ifile" accept=".json,application/json" hidden>
+<dialog id="cdlg" aria-labelledby="ch"><form id="cf"><h2 id="ch">Connect online storage</h2><p class="small">This is where customer links are kept. The setup steps show how to make it. If someone gave you a setup code, paste it in the first box.</p><label>Storage address or setup code<input id="curl" required autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="gill-home.example.workers.dev"></label><label>Setup key<input id="ckey" autocomplete="off" autocapitalize="off" spellcheck="false"></label><button class="link" type="button" id="cmake">Make a new key</button><p id="cmsg" role="alert" class="late"></p><div class="row"><button class="btn main" id="cgo">Connect</button><button class="btn" type="button" id="ccancel">Cancel</button></div></form></dialog>
 <div id="print"></div>
 <div id="toast" role="status" hidden></div>
 <script src="schedule.js?v=1.0.0"></script>
+<script src="inside.js?v=1.9.0"></script>
 <script src="sample.js?v=1.0.0"></script>
-<script src="store.js?v=1.4.0"></script>
-<script src="plans.js?v=1.4.0"></script>
-<script src="render.js?v=1.6.0"></script>
+<script src="store.js?v=1.8.0"></script>
+<script src="share.js?v=1.8.0"></script>
+<script src="plans.js?v=1.8.0"></script>
+<script src="render.js?v=1.7.0"></script>
 <script>
 {
 const $=i=>document.getElementById(i), main=$('main');
@@ -187,13 +199,13 @@ const PAL={wall:WALL,ceil:WALL,itrim:WALL,grout:WALL,splash:[...STONE.slice(0,3)
 const SCENE={ext:['roof','siding','trim','door','wframe','column','gutter','down','fascia','drip','pceil','cport','pframe','french','sdoor'],kit:['cab','island','ctop','itop','splash','grout','wall','ceil','floor','itrim','iframe','hood','range','fridge','pendant','pull','faucet']};
 const BYPART=Object.fromEntries(ITEMS.filter(i=>i.part).map(i=>[i.part,i]));
 
-const S={house:null,hk:false,tab:'',plans:[],angle:0,notes:{},jobs:{},items:{},job:null,view:'house',scene:'ext',part:'roof',area:'ext',q:'',stat:'all',ready:false};
+const S={open:new Set(['std']),oth:'',house:null,hk:false,tab:'',plans:[],angle:0,notes:{},jobs:{},items:{},job:null,view:'house',scene:'ext',part:'roof',area:'ext',q:'',stat:'all',ready:false};
 let db=null,offItems=null,stale=false,undoFn=null;
 const pend=new Map(),busy=new Set();
 
 /* ---------- saving: one write at a time per document ---------- */
-function status(t,bad){$('saved').textContent=t;$('saved').className=bad?'bad':''}
-function save(path,data){pend.set(path,data?JSON.parse(JSON.stringify(data)):null);status('Saving…');clearTimeout(save[path]);save[path]=setTimeout(()=>push(path),450)}
+function status(t,bad){if(GUEST&&!bad&&/^Sav/.test(t))return;$('saved').textContent=t;$('saved').className=bad?'bad':''}
+function save(path,data){if(!GUEST&&path.startsWith('jobs/'+S.job)&&J().share)poke();pend.set(path,data?JSON.parse(JSON.stringify(data)):null);status('Saving…');clearTimeout(save[path]);save[path]=setTimeout(()=>push(path),450)}
 async function push(path,tries=0){
   if(busy.has(path)||!pend.has(path))return;
   if(!db){status('Not saved',true);return}
@@ -213,23 +225,23 @@ const J=()=>S.jobs[S.job]||{};
 const get=id=>S.items[id]||{};
 const stat=id=>get(id).status||'open';
 const custom=()=>Object.entries(S.items).filter(([,v])=>v.custom).map(([id,v])=>({id,label:v.custom.label,area:v.custom.area,group:v.custom.group,own:true})).sort((a,b)=>a.id<b.id?-1:1);
-const all=()=>[...ITEMS,...custom()];
+const all=()=>GUEST?[...ITEMS,...custom()].filter(i=>stat(i.id)!=='na'):[...ITEMS,...custom()];
 const settled=id=>stat(id)!=='open';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const day=s=>{const m=/^(\d+)-(\d+)-(\d+)$/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]).toLocaleDateString('en-US',{month:'short',day:'numeric'}):''};
 const A=k=>(J().areas||{})[k]||{};
-function setItem(id,ch){S.items[id]={...get(id),...ch,at:Date.now()};save(`jobs/${S.job}/items/${id}`,S.items[id])}
+function setItem(id,ch){S.items[id]={...get(id),...ch,at:Date.now()};save(`jobs/${S.job}/items/${id}`,S.items[id]);if(GUEST)replied(id)}
 function setJob(ch){S.jobs[S.job]={...J(),...ch};save('jobs/'+S.job,S.jobs[S.job])}
 function setArea(k,ch){setJob({areas:{...J().areas,[k]:{...A(k),...ch}}})}
 
 function openJob(id){
-  if(offItems)offItems();offItems=null;S.job=id;S.items={};S.plans=[];pmsg='';loadPlans();loadHouse();S.ready=!db;
+  if(poke.t){clearTimeout(poke.t);poke.t=0;pushSheet()}if(offItems)offItems();offItems=null;S.job=id;S.reply=null;S.open=new Set(['std']);S.oth='';S.shmsg='';S.shbad=S.sureoff=false;S.items={};S.plans=[];pmsg='';loadPlans();loadHouse();S.ready=!db;
   try{localStorage.setItem(KEY+'-job',id)}catch{}
   if(db)offItems=db.collection(`jobs/${id}/items`).onSnapshot(s=>{
     if(S.job!==id)return;const n={};
     s.docs.forEach(d=>n[d.id]=d.data());
     for(const k of new Set([...Object.keys(n),...Object.keys(S.items)]))if(held(`jobs/${id}/items/${k}`)){if(S.items[k])n[k]=S.items[k];else delete n[k]}
-    const ch=!S.ready||JSON.stringify(n)!==JSON.stringify(S.items);S.items=n;S.ready=true;if(ch)refresh();
+    const ch=!S.ready||JSON.stringify(n)!==JSON.stringify(S.items);const first=!S.ready;S.items=n;S.ready=true;if(ch)refresh();if(first&&!GUEST&&J().share){pushSheet();pull()}
   },()=>status('Lost connection. Reopen to continue',true));
   render()}
 // Never rebuild the page under someone who is typing.
@@ -239,21 +251,23 @@ main.addEventListener('focusout',()=>setTimeout(()=>{if(stale){stale=false;refre
 /* ---------- photo views ---------- */
 let checkNow=()=>{};
 const NAMES=new Map(Object.keys(BYPART).map(p=>[p,PAL[p]||METAL]).flatMap(([p,l])=>l.map(([n,c])=>[p+c,n])));
+// Set to N/A: this job will not have it, so it comes off the picture and the color list.
+const PARTOF={itop:'island',grout:'splash',sdoor:'pframe'},setNA=p=>stat(BYPART[p].id)==='na',isNA=p=>setNA(p)||!!PARTOF[p]&&setNA(PARTOF[p]),gone=k=>SCENE[k].filter(isNA);
 function choices(k){const o={};for(const p of SCENE[k]){const c=hexok(get(BYPART[p].id).color);if(c)o[p]=[c,kindOf(p,NAMES.get(p+c)||'')]}return o}
 const TURN=`<div class="ctl lt"><button data-v="l" aria-label="Turn left"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button data-v="r" aria-label="Turn right"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>`,ZOOM=`<div class="ctl rt"><button data-v="out" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button data-v="in" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button></div>`;
-const inner=k=>`<div class="stage"><div class="zoom"><canvas class="pic" role="img" aria-label="${k==='kit'?'Kitchen':'Outside of the house'} with the chosen finishes"></canvas><canvas class="ol" aria-hidden="true"></canvas></div></div><span class="wait" role="status">Loading the view…</span>${k==='ext'?TURN:''}${ZOOM}${k==='ext'?'<button class="up" data-v="t" hidden>From above</button>':''}`;
-const shot=k=>`<div class="shot" data-shot="${k}" ${k==='ext'&&(S.angle||S.tilt||!S.hk)?'':`style="background-image:url(${k==='kit'?'render-kitchen-plain.jpg':S.house?S.house.plain:'house360-plain.jpg'})"`}>${inner(k)}<button class="full" data-do="full">Full screen</button></div>`;
+const inner=k=>`<div class="stage"><div class="zoom"><canvas class="pic" role="img" aria-label="${k==='kit'?'Kitchen':'Outside of the house'} with the chosen finishes"></canvas><canvas class="ol" aria-hidden="true"></canvas></div></div><span class="wait" role="status">${GUEST&&k==='ext'&&!S.house?S.gw||'Loading your house…':'Loading the view…'}</span>${k==='ext'?TURN:''}${ZOOM}${k==='ext'?'<button class="up" data-v="t" hidden>From above</button>':''}`;
+const shot=k=>`<div class="shot" data-shot="${k}" ${k==='ext'&&(S.angle||S.tilt||!S.hk)||gone(k).length?'':`style="background-image:url(${k==='kit'?'render-kitchen-plain.jpg':S.house?S.house.plain:'house360-plain.jpg'})"`}>${inner(k)}<button class="full" data-do="full">Full screen</button></div>`;
 let view=null,fview=null,hinted=false;try{hinted=localStorage.getItem(KEY+'-hint')==='1'}catch{}
 function used(){if(hinted)return;hinted=true;try{localStorage.setItem(KEY+'-hint','1')}catch{}document.querySelectorAll('.hint').forEach(x=>x.classList.add('gone'))}
 const viewer=(el,k,more)=>{if(!hinted&&!el.querySelector('.hint'))el.insertAdjacentHTML('beforeend',`<span class="hint">${k==='ext'?'Drag to turn, pinch to zoom':'Pinch to zoom'}</span>`);
-  return new Viewer(el,k,{angle:S.angle,tilt:S.tilt,choices:()=>choices(k),onangle:(a,l)=>{if(k==='ext'){S.angle=a;S.tilt=l}},used,fail:()=>{const w=el.querySelector('.wait');if(w)w.textContent='The view could not load. Check your connection'},...more})};
+  return new Viewer(el,k,{angle:S.angle,tilt:S.tilt,choices:()=>choices(k),gone:()=>gone(k),onangle:(a,l)=>{if(k==='ext'){S.angle=a;S.tilt=l}},used,fail:()=>{const w=el.querySelector('.wait');if(w)w.textContent='The view could not load. Check your connection'},...more})};
 function chip(){$('chips')?.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'center'})}
-function showShot(){const el=main.querySelector('.shot[data-shot]');if(!el||(el.dataset.shot==='ext'&&!S.hk))return;if(view?.el===el)view.show();else view=viewer(el,el.dataset.shot,{pick:p=>{S.part=p;paint();view.flash(p);chip()}})}
+function showShot(){const el=main.querySelector('.shot[data-shot]');if(!el||(el.dataset.shot==='ext'&&!S.hk))return;if(view?.el===el)view.show();else view=viewer(el,el.dataset.shot,{pick:p=>{if(isNA(p))return;S.part=p;paint();view.flash(p);chip()}})}
 function ftray(){const it=BYPART[S.part],v=get(it.id);$('ftray').hidden=false;const x=$('ftray').querySelector('div')?.scrollLeft||0;$('ftray').innerHTML=`<p>${esc(short(it.label))}${v.color?': '+esc(NAMES.get(S.part+v.color)||''):''}</p><div role="group" aria-label="Color">${(PAL[S.part]||METAL).map(([n,c])=>`<button data-color="${c}" data-n="${n}" aria-label="${n}" title="${n}" aria-pressed="${v.color===c}"><i style="background:${c}"></i></button>`).join('')}</div>`;$('ftray').querySelector('div').scrollLeft=x}
 /* ---------- house plans ---------- */
 let pmsg='',pbusy='',doc=null,cur=null,pno=1;
 const mb=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
-function plansView(){const has=new Set(S.plans.map(p=>p.kind)),want=has.has('set')?[]:['floor','front','back','left','right'].filter(k=>!has.has(k)).map(k=>PLANKIND[k].toLowerCase());
+function plansView(){const has=new Set(S.plans.map(p=>p.kind)),want=has.has('set')?[]:['floor',...(has.has('elev')?[]:['front','back','left','right'])].filter(k=>!has.has(k)).map(k=>PLANKIND[k].toLowerCase());
   return `<div class="w plans"><h2>House plans</h2><p class="lead">Add the customer’s plans as PDFs, photos or sketches. They are kept with this job on this device and are not sent anywhere.</p>
   <div id="drop">${pbusy?`<p role="status"><b>${esc(pbusy)}</b></p>`:`<div class="row" style="justify-content:center"><button class="btn main" data-pladd="pfile">Add plans</button>${matchMedia('(pointer:coarse)').matches?'<button class="btn" data-pladd="pcam">Take a photo</button>':''}</div>${matchMedia('(pointer:fine)').matches?'<p class="small">Or drag files here</p>':''}`}</div>
   <p id="pmsg" role="alert">${esc(pmsg)}</p>
@@ -262,7 +276,7 @@ function plansView(){const has=new Set(S.plans.map(p=>p.kind)),want=has.has('set
   <h2 style="margin-top:34px">3D house</h2>${S.house?`<p class="lead">The Outside view shows this job’s own house, made from its plans.</p><p class="small" style="margin:6px 0 12px">${esc(S.house.name)}, ${mb(S.house.size)}${S.house.made?', made '+day(S.house.made):''}</p><div class="row"><button class="btn main" data-scene="ext">See the house</button><button class="btn" data-pladd="hfile">Replace file</button><button class="link" data-do="nohouse">Remove</button></div>`:'<p class="lead">The Outside view shows the example house until this job has its own. When you have a 3D house file made from these plans, open it here.</p><div class="row" style="margin-top:12px"><button class="btn" data-pladd="hfile">Open 3D house file</button></div>'}<p id="hmsg" role="status" style="font-weight:600;margin-top:12px">${esc(S.hmsg||'')}</p></div>`}
 const onPlans=()=>S.view==='house'&&S.tab==='plans';
 function useHouse(h){if(S.house)URL.revokeObjectURL(S.house.plain);S.house=h;HOUSE.ext=h?h.view:EXAMPLE;S.angle=S.tilt=0;S.hk=true;view=null;if(S.view==='house')refresh()}
-async function loadHouse(){const j=S.job;S.hk=false;S.hmsg='';HOUSE.ext=EXAMPLE;let h=null;try{h=await HouseFile.load(j)}catch{}if(S.job===j)useHouse(h);else if(h)URL.revokeObjectURL(h.plain)}
+async function loadHouse(){if(GUEST)return guestHouse();const j=S.job;S.hk=false;S.hmsg='';HOUSE.ext=EXAMPLE;let h=null;try{h=await HouseFile.load(j)}catch{}if(S.job===j)useHouse(h);else if(h)URL.revokeObjectURL(h.plain)}
 $('hfile').onchange=async e=>{const f=e.target.files[0],j=S.job;e.target.value='';if(!f||!j)return;S.hmsg='Opening the house…';render();navigator.storage?.persist?.().catch(()=>{});
   try{if(f.size>120*1048576)throw Error('is too large');await HouseFile.save(j,await f.arrayBuffer(),f.name);if(!S.jobs[j])return HouseFile.clear(j);if(S.job!==j)return;await loadHouse();S.tab='';S.scene='ext';S.part='roof';render();scrollTo(0,0);toast('This job now shows its own house')}
   catch(x){S.hmsg=`${f.name} ${x?.name==='QuotaExceededError'?'did not fit. This device is out of space':/^(is|was) /.test(x?.message)?x.message:'could not be opened'}.`;render()}};
@@ -284,42 +298,95 @@ $('pprev').onclick=()=>{if(doc&&pno>1){pno--;page()}};$('pnext').onclick=()=>{if
 $('prot').onclick=async()=>{if(!doc)return;const p=cur;p.rot=((p.rot||0)+90)%360;await page();try{p.thumb=(await doc.canvas(1,p.rot,520*520,520)).toDataURL('image/jpeg',.8);await Plans.put(p)}catch{}};
 $('pdlg').addEventListener('close',()=>{reader.close();doc?.close();doc=null;cur=null;if(onPlans())render()});
 
-function openFull(k){S.scene=k;$('fbar').querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===k));$('ftray').hidden=true;$('fview').classList.remove('on','zoomed');$('fview').innerHTML=inner(k);if(!$('full').open)$('full').showModal();
-  fview=viewer($('fview'),k,{whole:true,pick:p=>{S.part=p;ftray();fview.flash(p)}})}
+function openFull(k){if(GUEST&&k==='ext'&&!S.house)return toast('Your house is still loading');S.scene=k;$('fbar').querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===k));$('ftray').hidden=true;$('fview').classList.remove('on','zoomed');$('fview').innerHTML=inner(k);if(!$('full').open)$('full').showModal();
+  fview=viewer($('fview'),k,{whole:true,pick:p=>{if(isNA(p))return;S.part=p;ftray();fview.flash(p)}})}
 $('ftray').onclick=e=>{const b=e.target.closest('[data-color]');if(!b)return;pick(BYPART[S.part].id,b.dataset.color,b.dataset.n);fview.show();ftray()};
 $('fbar').onclick=e=>{const k=e.target.dataset.f;if(k)openFull(k);if(e.target.id==='fx')$('full').close()};
 $('full').addEventListener('close',()=>{$('fview').innerHTML='';fview=null;if(!SCENE[S.scene].includes(S.part))S.part=SCENE[S.scene][0];render()});
+
+/* ---------- the inside: what a walkthrough needs ---------- */
+const IN=()=>({std:{},rooms:[],...J().inside}),setIn=ch=>setJob({inside:{...IN(),...ch}}),roomOf=id=>IN().rooms.find(r=>r.id===id),nil=v=>!(Array.isArray(v)?v.length:String(v||'').trim());
+const stdVal=f=>f.item?(stat(f.item)==='na'?'N/A':get(f.item).sel||''):IN().std[f.k]||'';
+const stdLeft=()=>INSIDE.std.filter(f=>f.k&&(f.item?!settled(f.item)||nil(stdVal(f)):nil(stdVal(f)))).length+INSIDE.colors.filter(id=>!settled(id)).length;
+const roomLeft=r=>INSIDE.fields(r.type).filter(f=>!f.opt&&!f.same&&nil(r[f.k])).length;
+const planIn=()=>S.plans.some(p=>/^(set|floor)$/.test(p.kind));
+function inLeft(){const rs=IN().rooms;return{plan:planIn()?0:1,std:stdLeft(),rooms:rs.length?rs.reduce((n,r)=>n+roomLeft(r),0):1}}
+const left=n=>n?`<span class="late">${n} left</span>`:'<span class="ok">Done</span>';
+function putIn(id,k,v){if(id==='std'){const f=INSIDE.std.find(x=>x.k===k);if(f.item)setItem(f.item,{sel:v,cat:Date.now(),status:v.trim()?(stat(f.item)==='ordered'?'ordered':'decided'):'open'});else setIn({std:{...IN().std,[k]:v}})}else setIn({rooms:IN().rooms.map(r=>r.id===id?{...r,[k]:v}:r)})}
+function fieldIn(id,f,v){const n=id+'.'+f.k,need=!f.opt&&!f.same&&nil(v)?' class="need1"':'';
+  if(f.many)return `<fieldset${need}><legend>${f.l}</legend><div class="picks">${[...f.o,...(f.o.includes('Leave empty')?[]:['None']),...(v||[]).filter(x=>x!=='None'&&!f.o.includes(x))].map(o=>`<button type="button" data-inm="${n}" data-val="${esc(o)}" aria-pressed="${(v||[]).includes(o)}">${esc(o)}</button>`).join('')}</div></fieldset>`;
+  if(f.text)return `<label class="${f.long?'wide':''}">${f.l}<${f.long?'textarea rows="1"':'input'} id="in-${n}" data-in="${n}" maxlength="300"${f.long?`>${esc(v)}</textarea>`:` value="${esc(v)}">`}</label>`;
+  if(v==='N/A'&&f.item)return `<div><span class="small">${f.l}</span><p>N/A <button class="link" data-goto="${f.item}">Change</button></p></div>`;
+  const oth=S.oth===n||(v&&!f.o.includes(v)),base=f.same?IN().std[f.k]:'';
+  return `<label${need}>${f.l}<select id="in-${n}" data-in="${n}"><option value="">${f.same?'Same as the rest'+(base?` (${esc(base)})`:''):'Choose'}</option>${f.o.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}<option value="*"${oth?' selected':''}>Other, type it in</option></select>${oth?`<input id="ino-${n}" data-in="${n}" maxlength="300" aria-label="${f.l}, typed in" placeholder="Type it here" value="${esc(v)}">`:''}</label>`}
+function roomHTML(r){const l=roomLeft(r),F=INSIDE.fields(r.type),a=F.filter(f=>!f.same&&!f.opt),b=F.filter(f=>f.same),c=F.filter(f=>f.opt),diff=b.filter(f=>!nil(r[f.k])).length;
+  return `<details class="room" data-room="${r.id}" id="rm-${r.id}"${S.open.has(r.id)?' open':''}><summary><b>${esc(r.name)}</b>${left(l)}</summary><div class="fields">${a.map(f=>fieldIn(r.id,f,r[f.k])).join('')}</div>
+  <h4>Only if this room is different</h4><p class="small">${diff?`${diff} different here. `:''}Anything left alone matches the rest of the building.</p><div class="fields">${b.map(f=>fieldIn(r.id,f,r[f.k])).join('')}${c.map(f=>fieldIn(r.id,f,r[f.k])).join('')}</div>
+  <div class="fields"><label>Room name<input data-in="${r.id}.name" id="in-${r.id}.name" maxlength="60" value="${esc(r.name)}"></label></div><div class="row"><button class="btn" data-rcopy="${r.id}">Make a copy</button><button class="link" data-rdel="${r.id}">Remove this room</button></div></details>`}
+function insideView(){const I=IN(),n=inLeft(),t=n.plan+n.std+n.rooms,row=(h,x,b)=>`<li class="${x?'':'ok'}"><b>${h}</b>${x?b:'<span>Done</span>'}</li>`;
+  return `<div class="w plans inside" id="ins"><h2>Inside</h2><p class="lead">${t?'What is needed to make a 3D walkthrough of the inside. Answer once for the whole building, then add the details for each room.':'Everything needed for a 3D walkthrough is in. Send it along with the plans to whoever makes the 3D.'}</p>
+  <ul class="need">${row('Floor plan',n.plan,'<button class="link" data-scene="plans">Add</button>')}${row('Whole building',n.std,`<button class="link" data-jump="instd">${n.std} left</button>`)}${row('Rooms',n.rooms,`<button class="link" data-jump="inrooms">${I.rooms.length?n.rooms+' left':'Add rooms'}</button>`)}</ul>
+  <div class="row">${navigator.share?`<button class="btn${t?'':' main'}" data-do="insend">Send this sheet</button>`:''}<button class="btn${t||navigator.share?'':' main'}" data-do="incopy">Copy this sheet</button></div>
+  <h2 id="instd" class="gap">Whole building</h2><details class="room" data-room="std"${S.open.has('std')?' open':''}><summary><b>Standards for every room</b>${left(n.std)}</summary>
+  ${INSIDE.std.map((f,i,l)=>f.h?`${i?'</div>':''}<h4>${f.h}</h4><div class="fields">`:fieldIn('std',f,stdVal(f))).join('')}</div>
+  <h4>Colors</h4><ul class="need">${INSIDE.colors.map(id=>{const it=ITEMS.find(x=>x.id===id),v=get(id);return `<li class="${settled(id)?'ok':''}"><b>${esc(it.label.replace(' / sheen',''))}</b><button class="link" data-goto="${id}">${stat(id)==='na'?'N/A':settled(id)?`${v.color?`<span class="dot" style="display:inline-block;vertical-align:-3px;margin-right:6px;background:${hexok(v.color)}"></span>`:''}${esc((v.sel||'Chosen').slice(0,40))}`:'Choose'}</button></li>`}).join('')}</ul><p class="small">Doors, window style, trim and colors are shared with Selections, so you only enter them once.</p></details>
+  <h2 id="inrooms" class="gap">Rooms${I.rooms.length?` (${I.rooms.length})`:''}</h2>${I.rooms.length?I.rooms.map(roomHTML).join(''):`<p class="lead">Start with the usual rooms, then add, rename or remove to match the plans.</p><div class="row" style="margin-top:12px">${Object.keys(INSIDE.sets).map((s,i)=>`<button class="btn${i?'':' main'}" data-rset="${s}">${s} rooms</button>`).join('')}</div>`}
+  <label class="addroom">${I.rooms.length?'Add a room':'Or add one room at a time'}<select id="radd"><option value="">Choose a room</option>${Object.entries(INSIDE.types).map(([k,[n]])=>`<option value="${k}">${n}</option>`).join('')}</select></label></div>`}
+// Redraw in place: same spot on the page, same field in hand.
+function drawIn(focus){if(S.view!=='house'||S.tab!=='inside'||!$('ins'))return;const id=focus||document.activeElement?.id,y=scrollY;$('ins').outerHTML=insideView();scrollTo(0,y);if(id)$(id)?.focus({preventScroll:true})}
+const newRoom=(type,name)=>({id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),type,name:uniq(name||INSIDE.types[type][0])});
+function uniq(n,l=IN().rooms){if(!l.some(r=>r.name===n))return n;const b=n.replace(/ \d+$/,'');let i=2;while(l.some(r=>r.name===`${b} ${i}`))i++;return `${b} ${i}`}
+function showRoom(r){S.open.clear();S.open.add(r.id);drawIn();$('rm-'+r.id)?.scrollIntoView({block:'start'})}
+main.addEventListener('toggle',e=>{const d=e.target.dataset?.room;if(d)e.target.open?S.open.add(d):S.open.delete(d)},true);
+main.addEventListener('input',e=>{const d=e.target.dataset.in;if(!d||e.target.tagName==='SELECT')return;const [id,k]=d.split('.');if(k==='name'){if(e.target.value.trim())putIn(id,k,e.target.value.trim())}else putIn(id,k,e.target.value)});
+main.addEventListener('change',e=>{const t=e.target,d=t.dataset.in;if(t.id==='radd'){if(!t.value)return;const r=newRoom(t.value);setIn({rooms:[...IN().rooms,r]});return showRoom(r)}
+  if(!d)return;const [id,k]=d.split('.');if(t.tagName==='SELECT'){if(t.value==='*'){S.oth=d;putIn(id,k,'');return drawIn('ino-'+d)}if(S.oth===d)S.oth='';putIn(id,k,t.value);return drawIn(t.id)}
+  // Leaving a typed field: wait for the next one to take focus, so it is not lost.
+  if(S.oth===d&&!t.value.trim())S.oth='';setTimeout(()=>drawIn(),0)});
+function insideTap(d){
+  if(d.inm){const [id,k]=d.inm.split('.'),r=roomOf(id),v=r[k]||[],o=d.val;putIn(id,k,v.includes(o)?v.filter(x=>x!==o):/^(None|Leave empty)$/.test(o)?[o]:[...v.filter(x=>!/^(None|Leave empty)$/.test(x)),o]);drawIn();[...main.querySelectorAll('[data-inm]')].find(b=>b.dataset.inm===d.inm&&b.dataset.val===o)?.focus({preventScroll:true});return true}
+  if(d.jump){const el=$(d.jump);if(d.jump==='instd'){S.open.add('std');drawIn()}else{const r=IN().rooms.find(roomLeft);if(r){showRoom(r);return true}}$(d.jump).scrollIntoView({block:'start'});return true}
+  if(d.rset){const rooms=[];for(const [t,n] of INSIDE.sets[d.rset]){const r=newRoom(t);r.name=uniq(n||INSIDE.types[t][0],rooms);rooms.push(r)}setIn({rooms});drawIn();return true}
+  if(d.rcopy){const l=IN().rooms,i=l.findIndex(r=>r.id===d.rcopy),r={...l[i],id:newRoom('other').id,name:uniq(l[i].name)};setIn({rooms:[...l.slice(0,i+1),r,...l.slice(i+1)]});showRoom(r);toast(r.name+' added');return true}
+  if(d.rdel){const l=IN().rooms,i=l.findIndex(r=>r.id===d.rdel),r=l[i],job=S.job;setIn({rooms:l.filter(x=>x!==r)});S.open.delete(r.id);drawIn();toast(r.name+' removed',()=>{if(S.job!==job||roomOf(r.id))return;const n=[...IN().rooms];n.splice(i,0,r);setIn({rooms:n})});return true}
+  return false}
+function insideText(){const I=IN(),out=[J().name+' inside, for a 3D walkthrough'],say=v=>nil(v)?'STILL NEEDED':Array.isArray(v)?v.join(', '):v;out.push('Floor plan: '+(planIn()?'added':'STILL NEEDED'));
+  out.push('','WHOLE BUILDING',...INSIDE.std.filter(f=>f.k).map(f=>`${f.l}: ${say(stdVal(f))}`),...INSIDE.colors.map(id=>`${ITEMS.find(x=>x.id===id).label.replace(' / sheen','')}: ${stat(id)==='na'?'N/A':say(get(id).sel)}${get(id).color?` (${get(id).color})`:''}`));
+  for(const r of I.rooms){out.push('',r.name.toUpperCase()+(INSIDE.types[r.type][0]===r.name?'':` (${INSIDE.types[r.type][0]})`));for(const f of INSIDE.fields(r.type)){if((f.same||f.opt)&&nil(r[f.k]))continue;out.push(`${f.l}: ${say(r[f.k])}`)}}
+  if(!I.rooms.length)out.push('','ROOMS: STILL NEEDED');return out.join('\n')}
 
 /* ---------- views ---------- */
 const pct=(n,t)=>t?100*n/t:0;
 function areaStats(k){const l=all().filter(i=>i.area===k);return{t:l.length,d:l.filter(i=>settled(i.id)).length,o:l.filter(i=>stat(i.id)==='ordered').length}}
 function dueText(k){const d=A(k).due,s=areaStats(k);if(s.d===s.t)return'All settled';if(!d)return'No due date';return d<today()?`<span class="late">Was due ${day(d)}</span>`:'Due '+day(d)}
 function counts(){const l=all(),d=l.filter(i=>settled(i.id)).length;return{t:l.length,d,toOrder:l.filter(i=>stat(i.id)==='decided').length}}
-function countLine(){const c=counts();return `${c.d} of ${c.t} selections settled, ${c.toOrder} ready to order`}
-function house(){const pl=S.tab==='plans',kit=!pl&&S.scene==='kit',ext=!pl&&!kit;return `
+function countLine(){const c=counts();if(GUEST)return `${c.d} of ${c.t} choices made. They go to ${esc(J().builder||'your builder')} as you make them.`;return `${c.d} of ${c.t} selections settled, ${c.toOrder} ready to order`}
+function house(){const ins=S.tab==='inside',pl=S.tab==='plans',kit=!pl&&!ins&&S.scene==='kit',ext=!pl&&!ins&&!kit;return `
 <div class="scene"><div class="w"><h1>${esc(J().name)}</h1><p class="count" id="count">${countLine()}</p>
-<div class="seg" role="group" aria-label="View"><button data-scene="ext" aria-pressed="${ext}">Outside</button><button data-scene="kit" aria-pressed="${kit}">Kitchen</button><button data-scene="plans" aria-pressed="${pl}">Plans${S.plans.length?` (${S.plans.length})`:''}</button></div></div></div>${pl?plansView():shot(S.scene)}
-${pl?'':`<div class="tray"><div class="w"><div class="chips" id="chips"></div><div id="tray"></div></div></div>
-<div class="w sec"><h2>Selections by area</h2><div class="areas" id="areas"></div></div>`}`}
+<div class="seg" role="group" aria-label="View"><button data-scene="ext" aria-pressed="${ext}">Outside</button><button data-scene="kit" aria-pressed="${kit}">Kitchen</button>${GUEST?'':`<button data-scene="inside" aria-pressed="${ins}">Inside</button><button data-scene="plans" aria-pressed="${pl}">Plans${S.plans.length?` (${S.plans.length})`:''}</button>`}</div></div></div>${GUEST?'':`<div class="w" id="inc">${incoming()}</div>`}${ins?insideView():pl?plansView():shot(S.scene)}
+${pl||ins?'':`<div class="tray"><div class="w"><div class="chips" id="chips"></div><div id="tray"></div></div></div>
+${GUEST?'':`<div class="w sec share" id="share">${shareView()}</div>`}<div class="w sec"><h2>${GUEST?'Your choices by area':'Selections by area'}</h2><div class="areas" id="areas"></div></div>`}`}
 function paint(){if(!main.querySelector('.shot'))return;showShot();
-  const x=$('chips').scrollLeft;
-  $('chips').innerHTML=SCENE[S.scene].map(p=>`<button data-part="${p}" aria-pressed="${p===S.part}"><span class="dot" style="background:${hexok(get(BYPART[p].id).color)||'transparent'}"></span>${esc(short(BYPART[p].label))}</button>`).join('');$('chips').scrollLeft=x;
+  const x=$('chips').scrollLeft,have=SCENE[S.scene].filter(p=>!isNA(p)),na=SCENE[S.scene].filter(setNA).length;if(have.length&&!have.includes(S.part))S.part=have[0];
+  $('chips').innerHTML=have.map(p=>`<button data-part="${p}" aria-pressed="${p===S.part}"><span class="dot" style="background:${hexok(get(BYPART[p].id).color)||'transparent'}"></span>${esc(short(BYPART[p].label))}</button>`).join('');$('chips').scrollLeft=x;
   const it=BYPART[S.part],v=get(it.id);
   $('tray').innerHTML=`<div class="trayhead"><div><h2>${esc(it.label)}</h2><p class="small">${v.sel?esc(v.sel):'Pick a color, or tap another part of the picture'}</p></div><button class="link" data-goto="${it.id}">Add details</button></div>
   <div class="sw">${(PAL[S.part]||METAL).map(([n,c])=>`<button data-color="${c}" data-n="${n}" data-id="${it.id}" aria-pressed="${v.color===c}"><i style="background:${c}"></i>${n}</button>`).join('')}${v.color?`<button data-color="" data-id="${it.id}"><i style="background:linear-gradient(to top right,transparent 48%,var(--red) 48% 52%,transparent 52%)"></i>Clear</button>`:''}</div>
-  <p class="small" style="margin-top:12px">${S.scene==='ext'&&S.house?'This is a computer rendering made from the house plans for this job. It shows the look, so build from the plans.':`This is a computer rendering of an example ${S.scene==='kit'?'kitchen':'house'}, not the plans for this job.`} Parts with no color yet show in plain white. Screens vary, so confirm colors against real samples.</p>`;
+  ${na&&!GUEST?`<p class="small" style="margin-top:12px">${na} set to N/A and left out here. <button class="link" data-goto="${BYPART[SCENE[S.scene].find(setNA)].id}">Change</button></p>`:''}<p class="small" style="margin-top:12px">${S.scene==='ext'&&S.house?'This is a computer rendering made from the house plans for this job. It shows the look, so build from the plans.':`This is a computer rendering of an example ${S.scene==='kit'?'kitchen':'house'}, not the plans for this job.`} Parts with no color yet show in plain white. Screens vary, so confirm colors against real samples.</p>`;
   $('count').textContent=countLine();
   $('areas').innerHTML=SCHEDULE.map(a=>{const s=areaStats(a.k);return `<button class="area" data-area="${a.k}"><b>${a.name}</b><span>${s.d} of ${s.t}</span><span class="small">${dueText(a.k)}</span><span class="bar"><i class="o" style="width:${pct(s.o,s.t)}%"></i><i style="width:${pct(s.d-s.o,s.t)}%"></i></span></button>`}).join('')}
 const short=l=>l.replace(/ (style|material) \/ (finish|color)| \/ (sheen|dining|cooktop)| finish$| color$|Metal |Kitchen (?!\/)| panel| fixtures/g,'').replace(/^./,c=>c.toUpperCase());
-function itemHTML(i){const v=get(i.id),s=stat(i.id);return `<article class="item" data-item="${i.id}" data-s="${s}" id="it-${i.id}"><div class="top"><h3>${esc(i.label.replace(/ 2$/,m=>i.group==='extra'?'':m))}</h3><select id="st-${i.id}" data-f="status" aria-label="Status of ${esc(i.label)}">${Object.entries(STAT).map(([k,n])=>`<option value="${k}"${k===s?' selected':''}>${n}</option>`).join('')}</select></div>
+function itemHTML(i){const v=get(i.id),s=stat(i.id);if(GUEST)return `<article class="item" data-item="${i.id}" data-s="${s}" id="it-${i.id}"><div class="top"><h3>${esc(i.label.replace(/ 2$/,m=>i.group==='extra'?'':m))}</h3><span class="locked" id="st-${i.id}">${{open:'Not chosen yet',decided:'Chosen',ordered:'Ordered'}[s]}</span></div>
+${s==='ordered'?`<p>${esc(v.sel||'')}</p><p class="small">Already ordered. Call your builder if you need to change it.</p>`:`<label>Your choice<textarea rows="1" id="se-${i.id}" data-f="sel" maxlength="600">${esc(v.sel)}</textarea></label>${i.part?`<div class="mini" role="group" aria-label="Color">${(PAL[i.part]||METAL).map(([n,c])=>`<button data-color="${c}" data-n="${n}" data-id="${i.id}" aria-label="${n}" title="${n}" aria-pressed="${v.color===c}"><i style="background:${c}"></i></button>`).join('')}</div>`:''}`}</article>`;return `<article class="item" data-item="${i.id}" data-s="${s}" id="it-${i.id}"><div class="top"><h3>${esc(i.label.replace(/ 2$/,m=>i.group==='extra'?'':m))}</h3><select id="st-${i.id}" data-f="status" aria-label="Status of ${esc(i.label)}">${Object.entries(STAT).map(([k,n])=>`<option value="${k}"${k===s?' selected':''}>${n}</option>`).join('')}</select></div>
 ${s==='na'?'':`<div class="two"><label>Selection / product details<textarea rows="1" id="se-${i.id}" data-f="sel" maxlength="600">${esc(v.sel)}</textarea></label><label>Supplier / notes<textarea rows="1" id="su-${i.id}" data-f="sup" maxlength="600">${esc(v.sup)}</textarea></label></div>
 ${i.part?`<div class="mini" role="group" aria-label="Color">${(PAL[i.part]||METAL).map(([n,c])=>`<button data-color="${c}" data-n="${n}" data-id="${i.id}" aria-label="${n}" title="${n}" aria-pressed="${v.color===c}"><i style="background:${c}"></i></button>`).join('')}</div>`:''}`}
 ${i.own?`<button class="link" data-rm="${i.id}">Remove this item</button>`:''}</article>`}
-function list(){return `<div class="w"><div class="tools"><input id="q" type="search" placeholder="Search all selections" aria-label="Search all selections" value="${esc(S.q)}"><select id="area" aria-label="Area">${SCHEDULE.map(a=>`<option value="${a.k}"${a.k===S.area?' selected':''}>${a.name}</option>`).join('')}</select><select id="stat" aria-label="Show">${[['all','Show all'],...Object.entries(STAT)].map(([k,n])=>`<option value="${k}"${k===S.stat?' selected':''}>${n}${k==='all'?'':' only'}</option>`).join('')}</select></div><div id="rows"></div></div>`}
+function list(){return `<div class="w"><div class="tools"><input id="q" type="search" placeholder="Search all selections" aria-label="Search all selections" value="${esc(S.q)}"><select id="area" aria-label="Area">${SCHEDULE.map(a=>`<option value="${a.k}"${a.k===S.area?' selected':''}>${a.name}</option>`).join('')}</select><select id="stat" aria-label="Show">${(GUEST?[['all','Show all'],['open','Not chosen yet'],['decided','Chosen'],['ordered','Ordered']]:[['all','Show all'],...Object.entries(STAT)]).map(([k,n])=>`<option value="${k}"${k===S.stat?' selected':''}>${n}${k==='all'||GUEST?'':' only'}</option>`).join('')}</select></div><div id="rows"></div></div>`}
 function rows(){const q=S.q.trim().toLowerCase(),L=all(),ok=i=>(S.stat==='all'||stat(i.id)===S.stat)&&(!q||[i.label,get(i.id).sel,get(i.id).sup,SCHEDULE.find(a=>a.k===i.area)?.name].join(' ').toLowerCase().includes(q));
   const grp=(a,edit)=>a.groups.map(([g,n])=>{const l=L.filter(i=>i.group===g&&ok(i));return l.length||edit?`<h2 class="grp">${n}</h2>${l.map(itemHTML).join('')||'<p class="small">Nothing here with that status.</p>'}${edit?`<button class="link" data-add="${g}" data-ar="${a.k}">Add an item</button>`:''}`:''}).join('');
   if(q){$('rows').innerHTML=SCHEDULE.map(a=>grp(a)).join('')||'<p class="empty">No selections match that search.</p>';return}
   const a=SCHEDULE.find(x=>x.k===S.area),m=A(a.k),n=SCHEDULE.indexOf(a),nx=SCHEDULE[n+1],note=a.note||'';
+  if(GUEST){$('rows').innerHTML=`<div class="ahead"><h1>${a.name}</h1><p>${dueText(a.k)}</p></div>${grp(a)||'<p class="empty">Nothing to choose here.</p>'}${nx?`<p style="padding-top:24px"><button class="btn main" data-area="${nx.k}">Next: ${nx.name}</button></p>`:''}`;return}
   $('rows').innerHTML=`<div class="ahead"><h1>${a.name}</h1><div class="meta"><label>Selections due<input type="date" id="due" value="${esc(m.due)}"></label><label>Homeowner initials<input id="ini" maxlength="12" autocomplete="off" value="${esc(m.ini)}"></label><p class="small" id="inistat">${iniText(a.k)}</p></div>${note?`<p class="note">${note}</p>`:''}<label>Notes for this area<textarea rows="1" id="anote" maxlength="1000">${esc(m.note)}</textarea></label></div>${grp(a,1)}${nx?`<p style="padding-top:24px"><button class="btn main" data-area="${nx.k}">Next: ${nx.name}</button></p>`:''}`}
 function iniText(k){const m=A(k);if(!m.ini)return areaStats(k).d+' of '+areaStats(k).t+' settled';
   const ch=all().filter(i=>i.area===k&&(get(i.id).cat||0)>m.iniAt).length;return `Initialed ${esc(m.ini)} on ${new Date(m.iniAt).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}`+(ch?`. <span class="late">${ch} changed since</span>`:'')}
@@ -337,18 +404,20 @@ function more(){const N=Object.entries(S.notes).sort((a,b)=>a[1].at-b[1].at),row
   return `<div class="w"><div class="ahead"><h1>${N.length?`${N.length} suggestion${N.length>1?'s':''} to send`:'Your suggestions'}</h1><p>${N.length?'These have not been sent yet. When you are done looking around, send them in a text or email.':'Tap Suggest a change on any screen. Your notes collect here on this device, and nothing is sent until you send it.'}</p>${N.length?`<div class="row">${navigator.share?'<button class="btn main" data-do="share">Send suggestions</button>':''}<button class="btn" data-do="copysug">Copy suggestions</button></div>`:''}</div>
   ${N.map(([id,n])=>`<div class="ord"><div><span class="small">${esc(n.screen)}</span><p style="white-space:pre-wrap">${esc(n.text)}</p></div><button class="btn" data-rmnote="${esc(id)}">Remove</button></div>`).join('')}
   <h2 class="grp">Jobs</h2>${S.job?row('Print the selection schedule','Every item with its selection, supplier and status, plus signature lines. Choose Save as PDF to email it.','<button class="btn" data-do="print">Print</button>')+row('Save a copy of this job','Makes a file with the selections, house plans and 3D house. Keep it as a backup, or open it on another phone or computer.','<button class="btn" data-do="export">Save file</button>'):''}${row('Open a job file','Loads a job that was saved from this app.','<button class="btn" data-do="import">Open file</button>')}
+  <h2 class="grp">Customer links</h2>${SERVER?row('Online storage is connected',esc(SERVER.url.replace(/^https?:\/\//,'')),'<button class="btn" data-do="setupcode">Copy setup code</button>')+'<p class="small">The setup code connects another phone or computer. Only give it to people you trust to make links. <button class="link" data-do="disconnect">Disconnect</button></p>':row('Online storage is not connected','Needed before you can send a customer a link.','<button class="btn" data-do="connect">Connect</button>')}
   <h2 class="grp">Help</h2>${row('How to use the app','A short guide, one step at a time.','<button class="btn" data-do="guide">Open guide</button>')}
-  <h2 class="grp">About</h2>${row('Version '+APP_VERSION,'The app looks for updates by itself and tells you when one is ready.','<button class="btn" data-do="check">Check now</button>')}<p class="small" style="max-width:62ch;margin-top:6px">Jobs are saved in this browser on this device only. They are not sent anywhere and do not appear on other devices. Clearing browser data erases them, so save a copy of any job that matters. To add the app to a phone’s home screen, use Add to Home Screen in the browser’s share or menu button.</p></div>`}
+  <h2 class="grp">About</h2>${row('Version '+APP_VERSION,'The app looks for updates by itself and tells you when one is ready.','<button class="btn" data-do="check">Check now</button>')}<p class="small" style="max-width:62ch;margin-top:6px">Jobs are saved in this browser on this device. Nothing is sent anywhere unless you share a job with its customer. Then its 3D house and choices are locked and kept in your online storage. Plans, suppliers and notes are never sent. Clearing browser data erases them, so save a copy of any job that matters. To add the app to a phone’s home screen, use Add to Home Screen in the browser’s share or menu button.</p></div>`}
 function sugText(){return 'Suggestions for the Gill Home Construction app (version '+APP_VERSION+')\n\n'+Object.values(S.notes).sort((a,b)=>a.at-b.at).map((n,i)=>`${i+1}. [${n.screen}] ${n.text}`).join('\n\n')}
-function where(){return !S.job&&S.view!=='more'?'Start screen':S.view==='house'?(S.tab==='plans'?'House, plans':S.scene==='kit'?'House, kitchen':'House, outside'):S.view==='list'?'Selections, '+(S.q?'search':SCHEDULE.find(a=>a.k===S.area).name):VIEWS[S.view]}
+function where(){return !S.job&&S.view!=='more'?'Start screen':S.view==='house'?(S.tab==='plans'?'House, plans':S.tab==='inside'?'House, inside':S.scene==='kit'?'House, kitchen':'House, outside'):S.view==='list'?'Selections, '+(S.q?'search':SCHEDULE.find(a=>a.k===S.area).name):VIEWS[S.view]}
 function printJob(){const j=J(),L=all();$('print').innerHTML=`<h1>${esc(j.name)}</h1><p>Homeowner Selection Schedule, ${esc(j.builder)}</p><p>${esc((j.clients||[]).join(' and '))}${j.address?' / '+esc(j.address):''}</p><p>Printed ${new Date().toLocaleDateString('en-US')}</p>`+SCHEDULE.map(a=>{const m=A(a.k);return `<h2>${a.name}</h2>${a.groups.map(([g,n])=>`<h3>${n}</h3><table><tr><th>Selection item</th><th>Selection / product details</th><th>Supplier / notes</th><th>Status</th></tr>${L.filter(i=>i.group===g).map(i=>`<tr><td>${esc(i.label.replace(/^Other selection 2$/,'Other selection'))}</td><td>${esc(get(i.id).sel)}</td><td>${esc(get(i.id).sup)}</td><td>${STAT[stat(i.id)]}</td></tr>`).join('')}</table>`).join('')}${a.note?`<p>${a.note}</p>`:''}${m.note?`<p>${esc(m.note)}</p>`:''}<p>Selections due: ${day(m.due)||'______________'} &nbsp; Homeowner initials: ${esc(m.ini)||'__________'} &nbsp; Date: ${m.ini?new Date(m.iniAt).toLocaleDateString('en-US'):'__________'}</p>`}).join('')+`<h2>Homeowner approval</h2><p>Signatures confirm the recorded selections. Items remain subject to contractor review, availability, applicable allowances and any required written change approval. This schedule does not add items to the contracted scope.</p>`+[...(j.clients||[]),(j.builder||'Builder')+' representative'].map(n=>`<p class="sg">______________________________________ &nbsp;&nbsp; __________________<br>${esc(n)} &nbsp;&nbsp; / Date</p>`).join('');window.print()}
-async function exportJob(){const hs=S.house?await HouseFile.bytes(S.job).catch(()=>null):null;if(S.plans.length||hs)toast('Getting the job file ready…');const f={app:'gill-home-construction',v:1,saved:today(),job:J(),items:S.items,plans:S.plans.map(p=>({name:p.name,kind:p.kind,rot:p.rot,data:Plans.toText(p.buf)})),...(hs?{house:{name:hs.name,data:Plans.toText(hs.buf)}}:{})},b=new Blob([JSON.stringify(f)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(J().name||'job').replace(/[^\w-]+/g,'-').replace(/^-|-$/g,'')+'-'+today()+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4e3);toast('Job file saved')}
+async function exportJob(){const hs=S.house?await HouseFile.bytes(S.job).catch(()=>null):null;if(S.plans.length||hs)toast('Getting the job file ready…');const f={app:'gill-home-construction',v:1,saved:today(),job:(({share,...j})=>j)(J()),items:S.items,plans:S.plans.map(p=>({name:p.name,kind:p.kind,rot:p.rot,data:Plans.toText(p.buf)})),...(hs?{house:{name:hs.name,data:Plans.toText(hs.buf)}}:{})},b=new Blob([JSON.stringify(f)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(J().name||'job').replace(/[^\w-]+/g,'-').replace(/^-|-$/g,'')+'-'+today()+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4e3);toast('Job file saved')}
 // A job file may come from anyone, so only known fields of the right kind are kept.
 function readJob(txt){const f=JSON.parse(txt),str=(v,n)=>typeof v==='string'?v.slice(0,n):'',date=v=>/^\d{4}-\d\d-\d\d$/.test(v)?v:'',num=v=>Number.isFinite(v)?v:0;
   if(f?.app!=='gill-home-construction'||!f.job||typeof f.job.name!=='string'||!f.job.name.trim())throw 0;
   const s=f.job,job={name:str(s.name,80),clients:(Array.isArray(s.clients)?s.clients:[]).slice(0,8).map(c=>str(c,80)).filter(Boolean),address:str(s.address,160),builder:str(s.builder,80),areas:{},signs:{}},items={};
   for(const a of SCHEDULE){const m=s.areas?.[a.k];if(m)job.areas[a.k]={due:date(m.due),ini:str(m.ini,12),iniAt:num(m.iniAt),note:str(m.note,1000)}}
   for(let i=0;i<9;i++){const g=s.signs?.['s'+i];if(g)job.signs['s'+i]={name:str(g.name,80),date:date(g.date)}}
+  if(s.inside)job.inside=INSIDE.clean(s.inside);
   const known=new Set(ITEMS.map(i=>i.id));
   for(const [id,v] of Object.entries(f.items||{})){if(!v||typeof v!=='object')continue;const c=v.custom,own=/^own-[a-z0-9]+$/.test(id)&&c&&SCHEDULE.some(a=>a.k===c.area&&a.groups.some(g=>g[0]===c.group));if(!own&&!known.has(id))continue;
     items[id]={sel:str(v.sel,600),sup:str(v.sup,600),status:Object.hasOwn(STAT,v.status)?v.status:'open',color:hexok(v.color),at:num(v.at),cat:num(v.cat),...(own?{custom:{label:str(c.label,80),area:c.area,group:c.group}}:{})}}
@@ -356,20 +425,21 @@ function readJob(txt){const f=JSON.parse(txt),str=(v,n)=>typeof v==='string'?v.s
   const house=f.house&&typeof f.house.data==='string'?{name:str(f.house.name,120),data:f.house.data}:null;
   return{job,items,plans,house}}
 $('ifile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let d;try{d=readJob(await f.text())}catch{toast('That file is not a job saved from this app');return}
-  const same=Object.entries(S.jobs).find(([,j])=>j.name===d.job.name)?.[0],put=id=>{if(id===same)for(const k of allPaths(id))if(!(k.split('/').pop() in d.items))save(k,null);S.jobs[id]={...d.job,n:S.jobs[id]?.n||Date.now()};save('jobs/'+id,S.jobs[id]);for(const k in d.items)save(`jobs/${id}/items/${k}`,d.items[k]);flush();$('idlg').close();S.view='house';openJob(id);toast(d.job.name+' opened');
+  const same=Object.entries(S.jobs).find(([,j])=>j.name===d.job.name)?.[0],put=id=>{if(id===same)for(const k of allPaths(id))if(!(k.split('/').pop() in d.items))save(k,null);S.jobs[id]={...d.job,n:S.jobs[id]?.n||Date.now(),...(S.jobs[id]?.share?{share:S.jobs[id].share}:{})};save('jobs/'+id,S.jobs[id]);for(const k in d.items)save(`jobs/${id}/items/${k}`,d.items[k]);flush();$('idlg').close();S.view='house';S.tab='';openJob(id);toast(d.job.name+' opened');
     (async()=>{let bad=0;if(id===same){await Plans.clear(id).catch(()=>{});await HouseFile.clear(id).catch(()=>{})}for(const p of d.plans)try{await Plans.put(await Plans.make(Plans.fromText(p.data),p.name,id,{kind:p.kind,rot:p.rot}))}catch{bad++}if(S.job===id)loadPlans();if(d.house||id===same){try{if(d.house)await HouseFile.save(id,Plans.fromText(d.house.data),d.house.name)}catch{toast('The 3D house in that file could not be opened')}if(!S.jobs[id]){HouseFile.clear(id).catch(()=>{});Plans.clear(id).catch(()=>{})}else if(S.job===id)loadHouse()}if(bad)toast(bad===1?'One plan in that file could not be opened':bad+' plans in that file could not be opened')})()};
   if(!same)return put('j'+Date.now().toString(36));
   $('itext').textContent=`You already have a job called ${d.job.name}. Replace it with the file, or keep both?`;$('ibtn').innerHTML='<button class="btn main" id="i1">Replace</button><button class="btn" id="i2">Keep both</button><button class="btn" id="i3">Cancel</button>';$('i1').onclick=()=>put(same);$('i2').onclick=()=>{d.job.name+=' (copy)';put('j'+Date.now().toString(36))};$('i3').onclick=()=>$('idlg').close();$('idlg').showModal()};
 $('sug').onclick=()=>{$('swhere').textContent='About: '+where();$('sdlg').showModal();$('stext').focus()};$('scancel').onclick=()=>$('sdlg').close();
 $('sf').onsubmit=e=>{e.preventDefault();const t=$('stext').value.trim();if(!t)return;const id='s'+Date.now().toString(36);S.notes[id]={screen:where(),text:t,at:Date.now()};save('notes/'+id,S.notes[id]);$('stext').value='';$('sdlg').close();toast('Saved on this device. Send it from More when you are done');if(S.view==='more')render()};
-function doMore(k){if(k==='nohouse'){const j=S.job;HouseFile.clear(j).then(()=>{if(S.job===j){useHouse(null);render();toast('3D house removed. The plans are still here')}},()=>toast('Could not remove it. Try again'));return}if(k==='check')checkNow();if(k==='guide')guide(0);if(k==='full')openFull(S.scene);if(k==='sample'){for(const p in SAMPLE){const d={...SAMPLE[p]};if(p==='jobs/sample'){d.n=Date.now();S.jobs.sample=d}save(p,d)}flush();S.view='house';openJob('sample');toast('To remove it later: Edit job, then Delete')}
+function doMore(k){if(shareDo(k))return;if(k==='nohouse'){const j=S.job;HouseFile.clear(j).then(()=>{if(S.job===j){useHouse(null);render();toast('3D house removed. The plans are still here')}},()=>toast('Could not remove it. Try again'));return}if(k==='incopy')navigator.clipboard.writeText(insideText()).then(()=>toast('Inside sheet copied'),()=>toast('Copy was blocked by the browser'));if(k==='insend')navigator.share({title:J().name+' inside',text:insideText()}).catch(()=>{});if(k==='check')checkNow();if(k==='guide')guide(0);if(k==='full')openFull(S.scene);if(k==='sample'){for(const p in SAMPLE){const d={...SAMPLE[p]};if(p==='jobs/sample'){d.n=Date.now();S.jobs.sample=d}save(p,d)}flush();S.view='house';openJob('sample');toast('To remove it later: Edit job, then Delete')}
   if(k==='print')printJob();if(k==='export')exportJob();if(k==='import')$('ifile').click();
   if(k==='share')navigator.share({title:'App suggestions',text:sugText()}).catch(()=>{});
   if(k==='copysug')navigator.clipboard.writeText(sugText()).then(()=>toast('Suggestions copied'),()=>toast('Copy was blocked by the browser'))}
 function render(){
   const js=Object.entries(S.jobs).sort((a,b)=>(a[1].n||0)-(b[1].n||0));
-  $('job').innerHTML=js.map(([id,j])=>`<option value="${esc(id)}"${id===S.job?' selected':''}>${esc(j.name)}</option>`).join('');$('job').hidden=!js.length;$('editjob').hidden=!js.length;
-  $('nav').innerHTML=Object.entries(VIEWS).filter(([k])=>js.length||k==='house'||k==='more').map(([k,n])=>`<button data-view="${k}"${k===S.view?' aria-current="page"':''}>${js.length||k==='more'?n:'Start'}</button>`).join('');
+  $('job').innerHTML=js.map(([id,j])=>`<option value="${esc(id)}"${id===S.job?' selected':''}>${esc(j.name)}${j.share?.inc?' (new choices)':''}</option>`).join('');$('job').hidden=!js.length;$('editjob').hidden=!js.length;
+  $('nav').innerHTML=Object.entries(VIEWS).filter(([k])=>GUEST?js.length&&(k==='house'||k==='list'):js.length||k==='house'||k==='more').map(([k,n])=>`<button data-view="${k}"${k===S.view?' aria-current="page"':''}>${GUEST&&k==='list'?'Choices':js.length||k==='more'?n:'Start'}</button>`).join('');
+  if(GUEST&&(S.off||!js.length)){$('nav').innerHTML='';main.innerHTML=`<div class="w empty" style="padding-inline:16px"><h1 style="color:var(--ink);margin-bottom:10px">${S.off?S.off[0]:'Opening your house…'}</h1><p>${S.off?S.off[1]:'This can take a moment the first time.'}</p></div>`;return}
   if(!js.length&&S.view==='more'){main.innerHTML=more();return}
   if(!js.length){main.innerHTML=`<div class="scene"><div class="w"><h1>Start your first job</h1><p class="count">Every finish selection for the house, in one place.</p><div class="row" style="margin-top:14px"><button class="btn main" id="first">New job</button><button class="btn" data-do="sample">Look at a sample house</button><button class="btn" data-do="guide">How it works</button></div></div></div><div class="shot"><img src="render-look-1.jpg" alt="Example house with a white and cedar finish"></div><div class="w sec"><p style="max-width:62ch">The house starts plain white and takes on each finish as it is chosen. Each job gets the full checklist, and anything that does not apply can be marked N/A.</p><p style="margin-top:10px"><button class="link" data-do="import">Open a saved job file</button></p></div>`;return}
   if(!S.ready){main.innerHTML='<div class="w empty">Opening this job…</div>';return}
@@ -378,8 +448,8 @@ function render(){
 function go(v,ch={}){Object.assign(S,ch);S.view=v;render();scrollTo(0,0)}
 function toast(t,fn){undoFn=fn;$('toast').hidden=false;$('toast').innerHTML=`<span>${esc(t)}</span>${fn?'<button id="undo">Undo</button>':''}`;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').hidden=true,6000)}
 $('toast').onclick=e=>{if(e.target.id==='undo'){undoFn();$('toast').hidden=true;render()}};
-function change(id,ch,msg){const old=S.items[id]?{...S.items[id]}:null;setItem(id,{...ch,cat:Date.now()});if(msg)toast(msg,()=>{S.items[id]=old||{};save(`jobs/${S.job}/items/${id}`,S.items[id])})}
-function pick(id,c,n){const v=get(id),names=Object.values(PAL).concat([METAL]).flat().map(x=>x[0]),auto=!v.sel||names.includes(v.sel);
+function change(id,ch,msg){const old=S.items[id]?{...S.items[id]}:null;setItem(id,{...ch,cat:Date.now()});if(msg)toast(msg,()=>{S.items[id]=old||{};save(`jobs/${S.job}/items/${id}`,S.items[id]);if(GUEST)replied(id)})}
+function pick(id,c,n){if(GUEST&&stat(id)==='ordered')return toast('This one is already ordered. Call your builder to change it');const v=get(id),names=Object.values(PAL).concat([METAL]).flat().map(x=>x[0]),auto=!v.sel||names.includes(v.sel);
   c?change(id,{color:c,...(auto?{sel:n}:{}),status:stat(id)==='ordered'?'ordered':'decided'}):change(id,{color:'',...(auto?{sel:'',status:'open'}:{})},'Color cleared')}
 const swap=id=>{const el=$('it-'+id),i=all().find(x=>x.id===id);if(el&&i)el.outerHTML=itemHTML(i);const s=$('inistat');if(s)s.innerHTML=iniText(S.area)};
 
@@ -388,7 +458,8 @@ $('nav').onclick=e=>{const v=e.target.dataset.view;if(v)go(v)};
 $('job').onchange=e=>openJob(e.target.value);
 main.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
   if(t.id==='first')return dialog(true);
-  if(d.scene==='plans')return S.tab='plans',render();
+  if(d.scene==='plans'||d.scene==='inside')return S.tab=d.scene,render();
+  if(insideTap(d))return;
   if(d.scene)return S.tab='',S.scene=d.scene,S.part=SCENE[d.scene][0],render();
   if(d.plan)return readPlan(d.plan);
   if(d.pladd)return $(d.pladd).click();
@@ -398,6 +469,7 @@ main.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)retur
   if(d.goto){const i=all().find(x=>x.id===d.goto);go('list',{area:i.area,q:'',stat:'all'});const el=$('it-'+i.id);el.scrollIntoView({block:'center'});$('se-'+i.id)?.focus({preventScroll:true});return}
   if(d.area)return go('list',{area:d.area,q:'',stat:'all'});
   if(d.set){change(d.id,{status:d.set},d.set==='ordered'?'Marked ordered':'Moved back to ready');return render()}
+  if(d.inc)return review(d.inc,d.yes==='1');
   if(d.do)return doMore(d.do);
   if(d.rmnote){const id=d.rmnote,o=S.notes[id];delete S.notes[id];save('notes/'+id,null);render();toast('Suggestion removed',()=>{S.notes[id]=o;save('notes/'+id,o)});return}
   if(d.add)return adder(t,d.add,d.ar);
@@ -411,7 +483,7 @@ main.addEventListener('input',e=>{const t=e.target,f=t.dataset.f;
   if(t.id==='q'){S.q=t.value;rows();return}
   if(f==='sel'||f==='sup'){const id=t.closest('.item').dataset.item,v=t.value,ch={[f]:v,cat:Date.now()};
     if(f==='sel'){if(v.trim()&&stat(id)==='open')ch.status='decided';if(!v.trim()&&stat(id)==='decided')ch.status='open'}
-    setItem(id,ch);t.closest('.item').dataset.s=stat(id);$('st-'+id).value=stat(id);const s=$('inistat');if(s)s.innerHTML=iniText(S.area)}
+    setItem(id,ch);t.closest('.item').dataset.s=stat(id);if(GUEST)$('st-'+id).textContent=stat(id)==='open'?'Not chosen yet':'Chosen';else $('st-'+id).value=stat(id);const s=$('inistat');if(s)s.innerHTML=iniText(S.area)}
   if(t.id==='anote')setArea(S.area,{note:t.value});
   if(t.id==='ini'){setArea(S.area,{ini:t.value.trim(),iniAt:Date.now()});$('inistat').innerHTML=iniText(S.area)}
   if(t.dataset.sign){const k='s'+t.dataset.sign,v=t.value,o=(J().signs||{})[k]||{},date=v.trim()?(o.date||today()):'';setJob({signs:{...J().signs,[k]:{name:v,date}}});$('sd'+t.dataset.sign).value=date}});
@@ -426,9 +498,102 @@ function dialog(n){isNew=n;const j=n?{builder:'Gill Home Construction'}:J();$('d
 $('newjob').onclick=()=>dialog(true);$('editjob').onclick=()=>dialog(false);$('jcancel').onclick=()=>$('dlg').close();
 $('jf').onsubmit=e=>{e.preventDefault();if(!S.loaded){status('Still connecting. Try again in a moment',true);return}
   const o={name:$('jname').value.trim(),clients:$('jcl').value.split(',').map(s=>s.trim()).filter(Boolean),address:$('jad').value.trim(),builder:$('jbu').value.trim()};if(!o.name)return;
-  if(isNew){const id='j'+Date.now().toString(36);S.jobs[id]={...o,n:Date.now()};save('jobs/'+id,S.jobs[id]);S.view='house';openJob(id)}else{setJob(o);render()}$('dlg').close()};
-$('jdel').onclick=()=>{if($('jdel').textContent[0]==='D'){$('jdel').textContent='Tap again to delete the job, its selections and plans';return}
-  const id=S.job;Object.keys(S.items).forEach(k=>save(`jobs/${id}/items/${k}`,null));delete S.jobs[id];save('jobs/'+id,null);Plans.clear(id).catch(()=>{});HouseFile.clear(id).catch(()=>{});$('dlg').close();const n=Object.keys(S.jobs)[0];if(n)openJob(n);else{S.job=null;render()}};
+  if(isNew){const id='j'+Date.now().toString(36);S.jobs[id]={...o,n:Date.now()};save('jobs/'+id,S.jobs[id]);S.view='house';S.tab='';openJob(id)}else{setJob(o);render()}$('dlg').close()};
+$('jdel').onclick=()=>{if($('jdel').textContent[0]==='D'){$('jdel').textContent='Tap again to delete the job, its selections and plans'+(J().share?', and turn off the customer link':'');return}
+  const id=S.job;if(J().share)killLink(J().share);clearTimeout(poke.t);poke.t=0;Object.keys(S.items).forEach(k=>save(`jobs/${id}/items/${k}`,null));delete S.jobs[id];save('jobs/'+id,null);Plans.clear(id).catch(()=>{});HouseFile.clear(id).catch(()=>{});$('dlg').close();const n=Object.keys(S.jobs)[0];if(n)openJob(n);else{S.job=null;render()}};
+
+/* ---------- customer links: the builder's side ---------- */
+let SERVER=null;try{const s=JSON.parse(localStorage.getItem(KEY+'-server'));if(s?.url&&s.key)SERVER={url:String(s.url),key:String(s.key)}}catch{}
+const auth=()=>({Authorization:'Bearer '+(SERVER?.key||'')}),SH=()=>J().share,put64=o=>b64u(U8(o)),houseTag=()=>S.house?[S.house.name,S.house.size,S.house.made].join('|'):'';
+const linkOf=s=>location.origin+location.pathname+`#c=${s.id}.${s.k}.${put64(s.url)}`;
+function updShare(job,ch){const j=S.jobs[job];if(!j?.share)return false;S.jobs[job]={...j,share:{...j.share,...ch}};save('jobs/'+job,S.jobs[job]);return true}
+// What has to be in before a customer gets a link.
+const MUST=[['Floor plan',()=>S.plans.some(p=>/^(set|floor)$/.test(p.kind)),'plans'],['Elevations, all four sides',()=>{const k=new Set(S.plans.map(p=>p.kind));return k.has('set')||k.has('elev')||['front','back','left','right'].every(x=>k.has(x))},'plans'],['3D house made from the plans',()=>!!S.house,'plans'],['Siding material',()=>settled('siding-vertical-metal-siding-profile'),'siding-vertical-metal-siding-profile'],['Roof material',()=>settled('roof-metal-roof-panel-profile'),'roof-metal-roof-panel-profile'],['Window type',()=>settled('windows-window-operation-style'),'windows-window-operation-style']];
+function shareView(){const s=SH(),msg=`<p role="status" id="shmsg" class="${S.shbad?'late':''}" style="margin-top:12px;min-height:1.5em">${esc(S.shmsg||'')}</p>`;
+  if(s){const old=S.house&&s.tag!==houseTag();return `<h2>Customer link</h2><p class="lead">The customer can see this house and make choices. They do not see your suppliers, notes, plans, orders or other jobs.</p>${s.busy||S.shbusy?'':`<div class="row" style="margin-top:12px">${navigator.share?'<button class="btn main" data-do="sendlink">Send the link</button>':''}<button class="btn${navigator.share?'':' main'}" data-do="copylink">Copy the link</button><button class="btn" data-do="pull">Check for choices</button><button class="link" data-do="offlink">${S.sureoff?'Tap again to turn it off for good':'Turn off'}</button></div>${old?'<p style="margin-top:12px"><b>The customer still has the older 3D house.</b> <button class="link" data-do="newhouse">Send them the new one</button></p>':''}`}${msg}<p class="small">Anyone with the link can open it, so send it only to the customer. Manage it from this device.</p>`}
+  const l=MUST.map(([n,f,g])=>[n,f(),g]),left=l.filter(x=>!x[1]).length;
+  return `<h2>Share with the customer</h2><p class="lead">${left?`${left} thing${left>1?'s':''} left before you can send this customer a link to their house.`:'Everything is in. Send the customer a link to see their house and pick finishes.'}</p><ul class="need">${l.map(([n,ok,g])=>`<li class="${ok?'ok':''}"><b>${n}</b>${ok?'<span>Done</span>':`<button class="link" ${g==='plans'?'data-scene="plans"':`data-goto="${g}"`}>${g==='plans'?'Add':'Choose'}</button>`}</li>`).join('')}</ul><button class="btn main" data-do="share1"${left||S.shbusy?' disabled':''}>Share with customer</button>${msg}`}
+function shsay(t,bad){S.shmsg=t;S.shbad=!!bad;const e=$('share');if(e)e.innerHTML=shareView()}
+const why=e=>WHY[e?.message]||'That did not work. Try again.';
+function sheetOf(){const j=J(),s=j.share,items={},areas={};for(const i of all()){const v=get(i.id);if(i.own||v.color||v.sel||stat(i.id)!=='open')items[i.id]={status:stat(i.id),color:hexok(v.color),sel:v.sel||'',...(i.own?{custom:v.custom}:{})}}for(const a of SCHEDULE)if(A(a.k).due)areas[a.k]={due:A(a.k).due};
+  return JSON.stringify({v:1,name:j.name,builder:j.builder||'',areas,items,done:s.done||{},house:s.hv?{v:s.hv,n:s.hn,name:S.house?.name||'House'}:null})}
+// Any change to a shared job goes to the customer a few seconds later. If there is no signal, it goes the next time the job is opened.
+function poke(){clearTimeout(poke.t);poke.t=setTimeout(()=>{poke.t=0;pushSheet()},3000)}
+function pushSheet(force){return poke.p=sendSheet(force)}
+async function sendSheet(force){const job=S.job,s=SH();if(!s?.hv||!S.ready||SERVER?.url!==s.url)return;const t=sheetOf(),h=await Share.sha(t);if(!force&&S.jobs[job]?.share?.sent===h)return;
+  try{const L=await Share.open(s.id,s.k);await Share.call(s.url,`/j/${s.id}/c`,{method:'PUT',headers:auth(),body:await Share.seal(L,'c',U8(t))});updShare(job,{sent:h});if(S.job===job&&S.shbad)shsay('')}
+  catch(e){if(force)throw e;if(S.job===job)shsay('The customer does not have your latest changes yet. '+why(e),true)}}
+async function startShare(){const job=S.job;if(MUST.some(m=>!m[1]()))return;if(!SERVER)return connectDlg();S.shbusy=true;shsay('Locking the house…');const id=rnd(12),k=rnd(16),url=SERVER.url,tag=houseTag();let L;
+  try{L=await Share.open(id,k);const h=await HouseFile.bytes(job);await Share.call(url,'/j/'+id,{method:'POST',headers:{...auth(),'X-Token-Hash':await Share.sha(L.token)}});const r=await Share.sendHouse(url,auth(),L,h.buf,p=>shsay(`Sending the 3D house… ${p}%`));
+    if(S.job!==job||!S.jobs[job])throw Error('left');S.jobs[job]={...S.jobs[job],share:{id,k,url,hv:r.v,hn:r.n,tag,done:{},at:Date.now()}};save('jobs/'+job,S.jobs[job]);await pushSheet(true);S.shbusy=false;shsay('The link is ready. Send it to the customer.')}
+  catch(e){S.shbusy=false;if(S.jobs[job]?.share?.id===id){const {share,...j}=S.jobs[job];S.jobs[job]=j;save('jobs/'+job,j)}if(L)killLink({id,url,hv:'',hn:0}).catch(()=>{});shsay(e.message==='left'?'The link was not made, because another job was opened. Try again.':why(e),true)}}
+async function newHouse(){const job=S.job,s=SH(),tag=houseTag(),was=s.hv;S.shbusy=true;shsay('Locking the house…');try{const L=await Share.open(s.id,s.k),h=await HouseFile.bytes(job),r=await Share.sendHouse(s.url,auth(),L,h.buf,p=>S.job===job&&shsay(`Sending the 3D house… ${p}%`));if(S.job!==job)throw Error('left');updShare(job,{hv:r.v,hn:r.n,tag});await pushSheet(true);Share.call(s.url,`/j/${s.id}/h/${was}`,{method:'DELETE',headers:auth()}).catch(()=>{});S.shbusy=false;shsay('The customer has the new 3D house.')}catch(e){S.shbusy=false;shsay(why(e),true)}}
+// Links to erase are remembered until the storage confirms, so a dead signal cannot leave one behind.
+function killLink(s){let l=[];try{l=JSON.parse(localStorage.getItem(KEY+'-kill'))||[]}catch{}l.push({id:s.id,url:s.url,h:s.hv?s.hv+'.'+s.hn:''});try{localStorage.setItem(KEY+'-kill',JSON.stringify(l))}catch{}return Promise.resolve(poke.p).catch(()=>{}).then(sweep)}
+async function sweep(){let l=[];try{l=JSON.parse(localStorage.getItem(KEY+'-kill'))||[]}catch{}if(!l.length)return;const left=[];let err;for(const x of l)if(SERVER?.url===x.url)try{await Share.call(x.url,'/j/'+x.id+(x.h?'?h='+x.h:''),{method:'DELETE',headers:auth()})}catch(e){err=e;left.push(x)}else left.push(x);try{localStorage.setItem(KEY+'-kill',JSON.stringify(left))}catch{}if(err)throw err}
+/* choices coming back */
+function cleanReply(o){const n={},known=new Set(all().map(i=>i.id)),max=Date.now()+864e5;for(const [id,v] of Object.entries(o?.items||{}))if(known.has(id)&&v&&typeof v==='object'&&Number.isFinite(v.t))n[id]={color:hexok(v.color),sel:typeof v.sel==='string'?v.sel.slice(0,600):'',t:Math.min(v.t,max)};return n}
+async function pull(tell){const job=S.job,s=SH();if(!s)return;try{const L=await Share.open(s.id,s.k),r=await Share.call(s.url,`/j/${s.id}/r`,S.reply&&s.tag2?{headers:{'If-None-Match':s.tag2}}:{});
+    if(r.status!==304){const o=JSON.parse(new TextDecoder().decode(await Share.unseal(L,'r',await r.arrayBuffer())));if(S.job!==job||!SH())return;S.reply=cleanReply(o);const eq={};for(const [id,v] of Object.entries(S.reply))if(v.t>(SH().done?.[id]||0)&&v.color===hexok(get(id).color)&&v.sel===(get(id).sel||''))eq[id]=v.t;if(Object.keys(eq).length)updShare(job,{done:{...SH().done,...eq}});updShare(job,{tag2:r.headers.get('ETag')||'',inc:news().length})}
+    if(S.job===job){drawInc();if(tell)shsay(news().length?'New choices are at the top of this screen.':'No new choices yet. They can take a minute to arrive.')}}
+  catch(e){if(S.job!==job)return;if(e.message==='gone'){if(tell)shsay('No new choices yet. They can take a minute to arrive.')}else if(tell)shsay(e.message==='locked'?'The choices could not be opened.':why(e),true)}}
+function news(){const s=SH();if(!s||!S.reply||!S.ready)return[];return Object.entries(S.reply).filter(([id,v])=>v.t>(s.done?.[id]||0)&&(v.color!==hexok(get(id).color)||v.sel!==(get(id).sel||''))).map(([id,v])=>({i:all().find(x=>x.id===id),v})).filter(x=>x.i)}
+const says=(i,v)=>{const n=v.color?NAMES.get(i.part+v.color)||'a color':'';return(v.color?`<span class="dot" style="background:${v.color}"></span>`:'')+esc(v.sel||n||'Nothing chosen')};
+function incoming(){const l=news();return l.length?`<div class="inc"><h3>${l.length} new choice${l.length>1?'s':''} from the customer</h3>${l.map(({i,v})=>`<div class="ord"><div><b>${esc(i.label)}</b><p>${says(i,v)}</p><p class="small">${get(i.id).sel||get(i.id).color?'Now: '+says(i,{color:hexok(get(i.id).color),sel:get(i.id).sel}):'Nothing chosen before'}${stat(i.id)==='ordered'?'. <span class="late">You already ordered this</span>':''}</p></div><div class="row"><button class="btn main" data-inc="${i.id}" data-yes="1">Accept</button><button class="btn" data-inc="${i.id}">Keep mine</button></div></div>`).join('')}${l.length>1?'<p style="padding-block:4px 8px"><button class="link" data-inc="all" data-yes="1">Accept all</button></p>':''}</div>`:''}
+function drawInc(){const e=$('inc');if(e){const y=e.offsetHeight;e.innerHTML=incoming();if(scrollY>e.offsetTop)scrollBy(0,e.offsetHeight-y)}}
+function review(id,yes){const l=news().filter(x=>id==='all'||x.i.id===id);if(!l.length)return;const done={...(SH().done||{})};for(const {i,v} of l){done[i.id]=v.t;if(yes)setItem(i.id,{color:v.color,sel:v.sel,cat:Date.now(),status:v.color||v.sel.trim()?(stat(i.id)==='ordered'?'ordered':'decided'):'open'})}
+  updShare(S.job,{done});updShare(S.job,{inc:news().length});render();toast(yes?(l.length>1?l.length+' choices accepted':'Choice accepted'):'Kept yours. The customer will see it')}
+// Other shared jobs: only look whether something new came in.
+async function lookAround(){for(const [id,j] of Object.entries(S.jobs))if(id!==S.job&&j.share&&!j.share.inc)try{const r=await Share.call(j.share.url,`/j/${j.share.id}/r`,j.share.tag2?{headers:{'If-None-Match':j.share.tag2}}:{});if(r.status!==304){updShare(id,{inc:1});refresh()}}catch{}}
+/* connecting the storage */
+function connectDlg(){$('curl').value=SERVER?.url||'';$('ckey').value='';$('cmsg').textContent='';$('cdlg').showModal()}
+$('ccancel').onclick=()=>$('cdlg').close();
+$('cmake').onclick=()=>{$('ckey').value=rnd(24);navigator.clipboard?.writeText($('ckey').value).then(()=>{$('cmsg').textContent='New key made and copied. Paste it into Cloudflare as SETUP_KEY.'},()=>{$('cmsg').textContent='New key made. Copy it into Cloudflare as SETUP_KEY.'})};
+$('cf').onsubmit=async e=>{e.preventDefault();let a=$('curl').value.trim(),key=$('ckey').value.trim();const m=/^ghc1\.([\w-]+)\.([\w-]{20,})$/.exec(a);if(m){try{a=new TextDecoder().decode(unb64u(m[1]))}catch{a=''}key=m[2]}
+  const url=Share.address(a),say=t=>$('cmsg').textContent=t;if(!url)return say('That address does not look right. It should look like gill-home.example.workers.dev.');if(key.length<20)return say('Enter the setup key. It is at least 20 characters long.');
+  $('cgo').disabled=true;say('Checking…');try{const r=await Share.call(url,'/check',{headers:{Authorization:'Bearer '+key}});if(!(await r.text()).startsWith('gill-home-storage'))throw Error('gone');SERVER={url,key};localStorage.setItem(KEY+'-server',JSON.stringify(SERVER));$('cdlg').close();toast('Online storage connected');sweep().catch(()=>{});if(S.job||S.view==='more')render()}
+  catch(x){say({key:'That key does not match the SETUP_KEY in Cloudflare.',setup:WHY.setup,offline:'Could not reach that address. Check the spelling and your connection.'}[x.message]||'That address is not the Gill Home storage. Check that the code was pasted and deployed.')}$('cgo').disabled=false};
+function shareDo(k){const s=SH(),L=s&&linkOf(s);if(k!=='offlink')S.sureoff=false;
+  if(k==='share1')startShare();else if(k==='connect')connectDlg();else if(k==='pull'){shsay('Checking…');pull(true)}else if(k==='newhouse')newHouse();
+  else if(k==='sendlink')navigator.share({title:J().name,text:`Here is your house from ${J().builder||'your builder'}. Open the link to look around and pick your finishes. Please keep the link to yourself.`,url:L}).catch(()=>{});
+  else if(k==='copylink')navigator.clipboard.writeText(L).then(()=>toast('Link copied'),()=>toast('Copy was blocked by the browser'));
+  else if(k==='setupcode')navigator.clipboard.writeText(`ghc1.${put64(SERVER.url)}.${SERVER.key}`).then(()=>toast('Setup code copied'),()=>toast('Copy was blocked by the browser'));
+  else if(k==='disconnect'){if(Object.values(S.jobs).some(j=>j.share))return toast('Turn off the customer links first'),true;SERVER=null;try{localStorage.removeItem(KEY+'-server')}catch{}render();toast('Disconnected')}
+  else if(k==='offlink'){if(!S.sureoff){S.sureoff=true;shsay('');setTimeout(()=>{if(S.sureoff){S.sureoff=false;shsay('')}},6000);return true}S.sureoff=false;const {share,...j}=J();clearTimeout(poke.t);poke.t=0;S.jobs[S.job]=j;S.reply=null;save('jobs/'+S.job,j);render();killLink(share).then(()=>shsay('The link is off and its online copy is erased.'),()=>shsay('The link will be erased from the online storage the next time this app is online.',true))}
+  else return false;return true}
+
+/* ---------- customer links: the customer's side ---------- */
+let R={items:{}},done={},LK=null,csum='',rsum='',lastC=null,tries=0,rt=0,sending=false,again=false;
+function gsay(t,bad){status(t,bad)}
+function replied(id){const v=get(id);R.items[id]={color:hexok(v.color),sel:v.sel||'',t:Math.max(Date.now(),(done[id]||0)+1,(R.items[id]?.t||0)+1)};R.wait=true;try{put('guest/r',R)}catch{}gsay('Sending…');clearTimeout(rt);rt=setTimeout(sendReply,2500)}
+const mergeR=o=>{for(const [id,v] of Object.entries(o?.items||{}))if(v&&Number.isFinite(v.t)&&v.t>(R.items[id]?.t||0))R.items[id]={color:hexok(v.color),sel:typeof v.sel==='string'?v.sel.slice(0,600):'',t:v.t}};
+async function sendReply(){if(!LK||!R.wait)return;if(sending){again=true;return}sending=true;clearTimeout(rt);
+  try{await getReply();const t=JSON.stringify({v:1,items:R.items});await Share.call(GUEST.url,`/j/${GUEST.id}/r`,{method:'PUT',headers:{'X-Token':LK.token},body:await Share.seal(LK,'r',U8(t))});if(t===JSON.stringify({v:1,items:R.items})){R.wait=false;gsay('Sent to your builder')}else again=true;put('guest/r',R)}
+  catch(e){gsay(e.message==='key'||e.message==='gone'?'Not sent. This link has been turned off':'Saved here. It will be sent when you are back online',true)}
+  sending=false;if(again){again=false;rt=setTimeout(sendReply,1500)}}
+// Two phones can share one link. Take in what the other one chose, and send ours again if it is missing online.
+async function getReply(){let o={items:{}};try{const r=await Share.call(GUEST.url,`/j/${GUEST.id}/r`,rsum?{headers:{'If-None-Match':rsum}}:{});if(r.status===304)return false;o=JSON.parse(new TextDecoder().decode(await Share.unseal(LK,'r',await r.arrayBuffer())));rsum=r.headers.get('ETag')||''}catch(e){if(e.message!=='gone')throw e}
+  const was=JSON.stringify(R.items);mergeR(o);if(Object.entries(R.items).some(([id,v])=>v.t>(o.items?.[id]?.t||0)))R.wait=true;if(was===JSON.stringify(R.items))return false;put('guest/r',R);return true}
+function applySheet(c){const str=(v,n)=>typeof v==='string'?v.slice(0,n):'',items={},known=new Set(ITEMS.map(i=>i.id));done={};for(const [k,v] of Object.entries(c.done||{}))if(Number.isFinite(v))done[k]=v;
+  const job={name:str(c.name,80)||'Your house',builder:str(c.builder,80),clients:[],areas:{},n:1};for(const a of SCHEDULE){const d=c.areas?.[a.k]?.due;if(/^\d{4}-\d\d-\d\d$/.test(d))job.areas[a.k]={due:d}}
+  for(const [id,v] of Object.entries(c.items||{})){if(!v||typeof v!=='object')continue;const u=v.custom,own=/^own-[a-z0-9]+$/.test(id)&&u&&SCHEDULE.some(a=>a.k===u.area&&a.groups.some(g=>g[0]===u.group));if(!own&&!known.has(id))continue;items[id]={status:Object.hasOwn(STAT,v.status)?v.status:'open',color:hexok(v.color),sel:str(v.sel,600),...(own?{custom:{label:str(u.label,80),area:u.area,group:u.group}}:{})}}
+  // The customer's own choices stay on top until the builder has answered them.
+  for(const [id,v] of Object.entries(R.items))if(v.t>(done[id]||0)&&(known.has(id)||items[id])&&!/^(ordered|na)$/.test(items[id]?.status))items[id]={...items[id],color:v.color,sel:v.sel,status:v.color||v.sel.trim()?'decided':'open'};
+  for(const p of allPaths('g')){const id=p.split('/').pop();if(!items[id]&&!held(p))put(p,null)}for(const id in items){const p=`jobs/g/items/${id}`;if(!held(p)&&JSON.stringify(mem[p])!==JSON.stringify(items[id]))put(p,items[id])}
+  if(JSON.stringify(mem['jobs/g'])!==JSON.stringify(job))put('jobs/g',job);
+  const h=c.house,ok=h&&/^[a-z0-9]{1,16}$/.test(h.v)&&h.n>0&&h.n<=40;if(ok&&JSON.stringify(mem['guest/house'])!==JSON.stringify({v:h.v,n:+h.n,name:str(h.name,120)}))put('guest/house',{v:h.v,n:+h.n,name:str(h.name,120)})}
+let gh=0;
+async function guestHouse(){const h=mem['guest/house'],me=++gh,wait=t=>{S.gw=t;const w=main.querySelector('[data-shot=ext] .wait');if(w)w.textContent=t};
+  const use=async()=>{const x=await HouseFile.load('g');if(x&&me===gh)useHouse(x);return!!x};
+  if(mem['guest/hv']===h?.v||!LK){try{if(await use())return}catch{}}
+  if(!h||!LK){wait(navigator.onLine===false?'Connect to the internet to load your house':'Loading your house…');return}
+  try{wait('Loading your house…');const b=await Share.getHouse(GUEST.url,LK,h,p=>me===gh&&wait(`Loading your house… ${p}%`));if(me!==gh)return;await HouseFile.save('g',b,h.name);put('guest/hv',h.v);S.gw='';await use()}
+  catch(e){if(me===gh){wait('Your house could not load. Trying again soon');setTimeout(()=>me===gh&&guestHouse(),15000);if(mem['guest/hv'])use().catch(()=>{})}}}
+async function syncGuest(){try{LK??=await Share.open(GUEST.id,GUEST.k);const r=await Share.call(GUEST.url,`/j/${GUEST.id}/c`,csum?{headers:{'If-None-Match':csum}}:{});
+    if(r.status!==304){const c=JSON.parse(new TextDecoder().decode(await Share.unseal(LK,'c',await r.arrayBuffer())));await getReply().catch(()=>{});lastC=c;tries=0;const hv=mem['guest/hv'],was=JSON.stringify(mem['guest/house']);applySheet(c);csum=r.headers.get('ETag')||'';if(S.job&&(JSON.stringify(mem['guest/house'])!==was||(!S.house&&!hv)))guestHouse()}
+    else if(await getReply().catch(()=>false)&&lastC)applySheet(lastC);
+    if(S.off){S.off=null;render()}if(R.wait)sendReply();else if(!$('saved').textContent||$('saved').className)gsay('')}
+  catch(e){if(e.message==='gone'){const nu=!mem['jobs/g']&&tries++<6;S.off=nu?['Getting your house ready','A new link can take a minute to start working. This page will open by itself.']:['This link has been turned off','Ask your builder for a new one.'];if(nu)setTimeout(syncGuest,15000)}else if(e.message==='locked')S.off=['This link is not complete','Ask your builder to send it again.'];else{if(!mem['jobs/g'])S.off=['No connection','Connect to the internet and this page will open by itself.'];else gsay('You are offline. Your choices are kept here and sent later',true)}if(S.off){$('saved').textContent='';render()}}}
 
 /* ---------- step guide ---------- */
 const GUIDE=[
@@ -439,7 +604,11 @@ const GUIDE=[
  {t:'Color the house',pic:()=>[1,2,3].map(i=>`<img src="render-look-${i}.jpg" alt=""${i===1?' class="on"':''}>`).join(''),paint:1,
   l:['On <b>House</b>, tap a part of the picture, such as the roof or front door.','Drag the house to turn it all the way around. Pinch to zoom in.','Tap <b>From above</b> to look down at it. Tap again to look straight down at the roof.','Tap a color and it changes on every side.','Switch between <b>Outside</b> and <b>Kitchen</b>. Tap <b>Full screen</b> to show the homeowner.','It shows an example house until you open one made from the customer’s plans. Confirm colors against real samples.'],v:'house',w:'Go to House'},
  {t:'Fill in the selections',pic:()=>`<div class="card"><div class="ln"><b>Kitchen faucet</b><span class="st">Decided</span></div><div><span class="cap">Selection / product details</span><div class="fld">Pull-down, black</div></div><div><span class="cap">Supplier / notes</span><div class="fld">Plumbing supplier</div></div></div>`,
-  l:['On <b>Selections</b>, pick an area and type the brand, model, color or finish.','Typing a selection marks it <b>Decided</b>. Change it to <b>Ordered</b>, or <b>N/A</b> if the house will not have it.','Add the supplier so your order list sorts itself.','Missing something? Tap <b>Add an item</b>.'],v:'list',w:'Go to Selections'},
+  l:['On <b>Selections</b>, pick an area and type the brand, model, color or finish.','Typing a selection marks it <b>Decided</b>. Change it to <b>Ordered</b>, or <b>N/A</b> if the house will not have it.','Setting a gutter, screen door, island or other item to <b>N/A</b> also takes it off the picture.','Add the supplier so your order list sorts itself.','Missing something? Tap <b>Add an item</b>.'],v:'list',w:'Go to Selections'},
+ {t:'Fill in the inside',pic:()=>`<div class="card"><div class="ln"><b>Standards for every room</b><span class="cap">Done</span></div><div class="ln"><b>Living room</b><span class="cap">Done</span></div><div class="ln"><b>Kitchen</b><span class="late">2 left</span></div></div>`,
+  l:['On <b>House</b>, tap <b>Inside</b>. It asks for what a 3D walkthrough needs.','Answer <b>Whole building</b> once: ceiling height, walls, floors, doors, windows and trim.','Add the rooms. Each one matches the rest of the building unless you change it.','The list at the top shows what is still missing. Tap <b>Copy this sheet</b> to pass it on.'],v:'house',tab:'inside',w:'Go to Inside'},
+ {t:'Share with the customer',pic:()=>`<div class="card"><div class="ln"><b>Floor plan</b><span class="cap">Done</span></div><div class="ln"><b>3D house made from the plans</b><span class="cap">Done</span></div><div class="ln"><b>Roof material</b><span class="cap">Done</span></div><div><span class="btn main">Share with customer</span></div></div>`,
+  l:['On <b>House</b>, scroll down to <b>Share with the customer</b>. It lists what is still missing.','When everything is in, tap <b>Share with customer</b> and send the link.','The customer sees only their house and choices, not your suppliers, notes or other jobs.','Their choices show up at the top of <b>House</b>. Tap <b>Accept</b> or <b>Keep mine</b>.'],v:'house',w:'Go to House'},
  {t:'Set due dates and get initials',pic:()=>`<div class="card"><b>Cabinetry and countertops</b><div class="ln"><div style="flex:1"><span class="cap">Selections due</span><div class="fld">Jan 15</div></div><div style="flex:1"><span class="cap">Homeowner initials</span><div class="fld">PS</div></div></div><span class="late">2 changed since</span></div>`,
   l:['Each area has its own due date at the top. Late ones show in red on the House screen.','The homeowner types initials when an area is final.','If a selection changes after that, the app tells you how many.'],v:'list',w:'Go to Selections'},
  {t:'Order materials',pic:()=>`<div class="card"><b>Cabinet shop</b><div class="ln"><div><b>Island cabinet</b><br><span class="cap">Shaker, natural oak</span></div><span class="btn">Mark ordered</span></div><div class="ln"><div><b>Cabinet hardware</b><br><span class="cap">Black bar pulls</span></div><span class="btn">Mark ordered</span></div></div>`,
@@ -461,10 +630,13 @@ $('guide').addEventListener('close',()=>clearInterval(gt));
 $('guide').addEventListener('keydown',e=>{if(e.key==='ArrowRight')guide(gi+1);if(e.key==='ArrowLeft')guide(gi-1)});
 
 /* ---------- start ---------- */
-{ if(!storeOK)status('This browser is blocking storage, so changes will not be kept',true);
+{ if(GUEST){document.body.classList.add('guest');document.title='Your house';document.querySelector('[name=apple-mobile-web-app-title]').content='My house'}
+  if(!storeOK)status('This browser is blocking storage, so changes will not be kept',true);
   $('testtag').hidden=!TESTING;if(TESTING)document.title='TEST '+document.title;
   let want;try{want=localStorage.getItem(KEY+'-job')}catch{}
   db=localDB;
+  if(GUEST){R=mem['guest/r']||R;R.items??={};if(GUEST.bad)S.off=['This link is not complete','Ask your builder to send it again.'];else{syncGuest();setInterval(()=>document.hidden||syncGuest(),6e4);addEventListener('online',syncGuest);document.addEventListener('visibilitychange',()=>document.hidden?R.wait&&sendReply():syncGuest())}}
+  else{const look=()=>{if(document.hidden||!SERVER)return;pull();lookAround();if(SH())pushSheet();sweep().catch(()=>{})};setInterval(look,6e4);addEventListener('online',look);document.addEventListener('visibilitychange',look);setTimeout(look,2500)}
   db.collection('notes').onSnapshot(s=>{const n={};s.docs.forEach(x=>n[x.id]=x.data());const c=JSON.stringify(n)!==JSON.stringify(S.notes);S.notes=n;if(c&&S.view==='more')refresh()});
   db.collection('jobs').onSnapshot(s=>{
     const n={};s.docs.forEach(x=>n[x.id]=x.data());for(const k of new Set([...Object.keys(n),...Object.keys(S.jobs)]))if(held('jobs/'+k)){if(S.jobs[k])n[k]=S.jobs[k];else delete n[k]}
@@ -475,10 +647,10 @@ $('guide').addEventListener('keydown',e=>{if(e.key==='ArrowRight')guide(gi+1);if
   let last=0;const live=location.protocol.startsWith('http'),bar=(a,b,c,f)=>{$('updv').textContent=a;$('updn').textContent=b;$('updgo').textContent=c;$('updgo').onclick=f;$('upd').hidden=false};
   // Look for a newer version when the app opens, when it is brought back up, and every half hour while it stays open.
   const check=async force=>{if(!live||(!force&&Date.now()-last<6e4))return;last=Date.now();try{const r=await fetch('index.html?chk='+last,{cache:'no-store'});if(!r.ok)throw 0;const t=await r.text(),v=/APP_VERSION="(\d+\.\d+\.\d+)"/.exec(t),n=/APP_NOTES="([^"]*)"/.exec(t);
-    if(v&&newer(APP_VERSION,v[1]))bar('Version '+v[1]+' is ready.',n?n[1]:'','Update now',()=>{flush();location.reload()});else if(force)toast('You have the latest version, '+APP_VERSION)}catch{if(force)toast('Could not check. Try again when you are online')}};
+    if(v&&newer(APP_VERSION,v[1]))bar(GUEST?'A newer version is ready.':'Version '+v[1]+' is ready.',n&&!GUEST?n[1]:'','Update now',()=>{flush();location.reload()});else if(force)toast('You have the latest version, '+APP_VERSION)}catch{if(force)toast('Could not check. Try again when you are online')}};
   checkNow=()=>check(true);
   // After an update, say what changed. Someone brand new has nothing to compare, so they see no notice.
-  try{const seen=localStorage.getItem(KEY+'-seen'),used=seen||localStorage.getItem(KEY+'-job')||Object.keys(mem).length;if(used&&seen!==APP_VERSION)bar('Updated to version '+APP_VERSION+'.',APP_NOTES,'Got it',()=>{$('upd').hidden=true;try{localStorage.setItem(KEY+'-seen',APP_VERSION)}catch{}});else localStorage.setItem(KEY+'-seen',APP_VERSION)}catch{}
+  try{const seen=localStorage.getItem(KEY+'-seen'),used=seen||localStorage.getItem(KEY+'-job')||Object.keys(mem).length;if(used&&seen!==APP_VERSION&&!GUEST)bar('Updated to version '+APP_VERSION+'.',APP_NOTES,'Got it',()=>{$('upd').hidden=true;try{localStorage.setItem(KEY+'-seen',APP_VERSION)}catch{}});else localStorage.setItem(KEY+'-seen',APP_VERSION)}catch{}
   check();document.addEventListener('visibilitychange',()=>document.hidden||check());setInterval(()=>document.hidden||check(),18e5);
 }
 }

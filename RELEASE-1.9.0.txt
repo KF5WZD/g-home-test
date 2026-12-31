@@ -1,0 +1,22 @@
+Gill Home Construction 1.9.0
+
+STATUS: for testing only. Upload to g-home-test, not g-home, until it is approved.
+
+What's new
+- Inside, on the House screen. One sheet that collects what is needed to make a 3D walkthrough, the same way for every build.
+- Whole building: ceiling height, walls, ceilings, floors, doors, windows, trim and colors, answered once.
+- Rooms: start with the usual House rooms or Shop rooms, then add, rename, copy or remove. Each room matches the rest of the building unless you change it.
+- The list at the top shows what is still missing.
+- Doors, window style, trim and colors are shared with Selections, so they are only entered once.
+- Copy or send the sheet as text. Saved job files include it. Customers with a link do not see it.
+- This collects the information. It does not make the walkthrough.
+
+Also included, if the test site is still on 1.6.0
+- 1.7.0: setting an item to N/A takes it off the picture.
+- 1.8.0: a link for the customer. It needs the free online storage set up first (More > Connect). Everything else works without it.
+
+Files to upload
+- Coming from 1.6.0: every file in this folder.
+- Coming from 1.8.0: index.html, inside.js (new), sw.js, README.md, RELEASE-1.9.0.txt.
+
+Never upload customer plans, 3D house files, saved job files, setup keys or customer links to GitHub. Both repositories are public.

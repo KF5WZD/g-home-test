@@ -1,6 +1,9 @@
 // Saves jobs in this browser. One localStorage key per record, so two open tabs do not overwrite each other.
 // A copy served from a folder ending in -test keeps its own data, so trying things there never touches the real app.
-const TESTING=/-test\//.test(location.pathname), KEY=TESTING?'ghctest':'ghc';
+// Opened from a customer link: that one house gets its own storage, apart from any jobs on this device.
+const GUEST=(()=>{if(!location.hash.startsWith('#c='))return null;const m=/^#c=([\w-]{16,32})\.([\w-]{22})\.([\w-]{8,300})$/.exec(location.hash);if(!m)return{id:'bad',bad:true};try{const u=new URL(atob(m[3].replace(/-/g,'+').replace(/_/g,'/')));if(u.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(u.hostname))return{id:m[1],k:m[2],url:u.origin}}catch{}return{id:'bad',bad:true}})();
+addEventListener('hashchange',()=>location.reload());
+const TESTING=/-test\//.test(location.pathname), KEY=(TESTING?'ghctest':'ghc')+(GUEST?'-g-'+GUEST.id:'');
 const PRE=KEY+':', listeners=new Set(); let storeOK=true;
 const mem={};
 function readAll(){try{for(const k in mem)delete mem[k];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(PRE))try{mem[k.slice(PRE.length)]=JSON.parse(localStorage.getItem(k))}catch{}}}catch{storeOK=false}}
