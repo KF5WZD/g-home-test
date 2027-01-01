@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Gill Home">
 <meta property="og:title" content="Gill Home Construction"><meta property="og:description" content="Home selection planner"><meta property="og:image" content="https://kf5wzd.github.io/g-home/icon-512.png">
 <script>if(!location.hash.startsWith("#c="))document.write('<link rel="manifest" href="manifest.webmanifest">')</script><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
-<script>var APP_VERSION="1.10.0",APP_NOTES="New: walk through the inside in 3D. Look all the way around, tap a circle to walk there, and change wall and trim colors.";</script>
+<script>var APP_VERSION="1.11.0",APP_NOTES="New: walk through a whole house and change the finishes room by room, including floors, cabinets, countertops, tile, vanities, doors and fans. Stone, shutters and garage doors can be colored outside.";</script>
 <style>
 @font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url(barlow-latin-400-normal.woff2)}
 @font-face{font-family:Barlow;font-weight:600;font-display:swap;src:url(barlow-latin-600-normal.woff2)}
@@ -180,14 +180,14 @@ body.guest #job,body.guest #editjob,body.guest #newjob,body.guest #sug{display:n
 <dialog id="cdlg" aria-labelledby="ch"><form id="cf"><h2 id="ch">Connect online storage</h2><p class="small">This is where customer links are kept. The setup steps show how to make it. If someone gave you a setup code, paste it in the first box.</p><label>Storage address or setup code<input id="curl" required autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="gill-home.example.workers.dev"></label><label>Setup key<input id="ckey" autocomplete="off" autocapitalize="off" spellcheck="false"></label><button class="link" type="button" id="cmake">Make a new key</button><p id="cmsg" role="alert" class="late"></p><div class="row"><button class="btn main" id="cgo">Connect</button><button class="btn" type="button" id="ccancel">Cancel</button></div></form></dialog>
 <div id="print"></div>
 <div id="toast" role="status" hidden></div>
-<script src="schedule.js?v=1.0.0"></script>
+<script src="schedule.js?v=1.11.0"></script>
 <script src="inside.js?v=1.9.0"></script>
 <script src="sample.js?v=1.0.0"></script>
 <script src="store.js?v=1.8.0"></script>
 <script src="share.js?v=1.8.0"></script>
 <script src="plans.js?v=1.8.0"></script>
-<script src="tour.js?v=1.10.0"></script>
-<script src="render.js?v=1.10.0"></script>
+<script src="tour.js?v=1.11.0"></script>
+<script src="render.js?v=1.11.0"></script>
 <script>
 {
 const $=i=>document.getElementById(i), main=$('main');
@@ -203,8 +203,15 @@ const CAB=[['White','#f4f4f0'],['Cream','#ece2cc'],['Natural oak','#c39a68'],['H
 const STONE=[['White quartz','#efefec'],['Marble look','#dedfe0'],['Concrete gray','#a4a6a4'],['Beige granite','#c6b295'],['Brown granite','#7a6250'],['Black granite','#2c2d2f'],['Soapstone','#4c5556'],['Butcher block','#b98550']];
 const FLOOR=[['White oak','#d3b78e'],['Natural hickory','#b5855a'],['Medium brown','#8c6442'],['Dark walnut','#543a29'],['Gray wash','#a9a39a'],['Slate tile','#666c6e'],['Cream tile','#ddd3c0'],['Polished concrete','#a5a7a5']];
 const MET2=[['Stainless','#b9c0c2'],['Black','#232527'],['White','#f4f4f0'],['Brushed brass','#c39a4c'],['Bronze','#5a4433'],['Polished chrome','#d6dcde']];
-const PAL={wall:WALL,ceil:WALL,itrim:WALL,grout:WALL,splash:[...STONE.slice(0,3),['Cream tile','#ece2cc'],['Sage tile','#a3b19a'],['Blue tile','#6d91a5'],['Terracotta','#b8674a'],['Black tile','#2c2d2f']],cab:CAB,island:CAB,ctop:STONE,itop:STONE,floor:FLOOR,pull:MET2,faucet:MET2,pendant:MET2,fridge:MET2,range:MET2,hood:[...MET2.slice(0,3),...CAB.slice(2,7)],column:FIN,pceil:FIN,door:FIN,french:FIN,sdoor:FIN,cport:FIN,pframe:FIN,wframe:FIN,iframe:FIN};
-const SCENE={ext:['roof','siding','trim','door','wframe','column','gutter','down','fascia','drip','pceil','cport','pframe','french','sdoor'],kit:['cab','island','ctop','itop','splash','grout','wall','ceil','floor','itrim','iframe','hood','range','fridge','pendant','pull','faucet']};
+const PAL={wall:WALL,ceil:WALL,itrim:WALL,grout:WALL,splash:[...STONE.slice(0,3),['Cream tile','#ece2cc'],['Sage tile','#a3b19a'],['Blue tile','#6d91a5'],['Terracotta','#b8674a'],['Black tile','#2c2d2f']],cab:CAB,island:CAB,ctop:STONE,itop:STONE,floor:FLOOR,pull:MET2,faucet:MET2,pendant:MET2,fridge:MET2,range:MET2,hood:[...MET2.slice(0,3),...CAB.slice(2,7)],column:FIN,pceil:FIN,door:FIN,french:FIN,sdoor:FIN,cport:FIN,pframe:FIN,wframe:FIN,iframe:FIN,shutter:FIN,stone:[['White limestone','#e9e4d8'],['Buff limestone','#cdb994'],['Gray ledgestone','#9a9a95'],['Tan ledgestone','#ab9473'],['Brown fieldstone','#7c6650'],['Charcoal stone','#55565a'],['Red brick','#8c4a38']],gdoor:[...FIN.slice(0,1),['Almond','#e0d6bf'],['Sandstone','#c5b496'],...FIN.slice(1)],
+awall:WALL,idoor:CAB,knob:MET2,pvan:CAB,hvan:CAB,lcab:CAB,bcab:CAB,shelf:CAB,pctop:STONE,hctop:STONE,lctop:STONE,pfaucet:MET2,hfaucet:MET2,lfan:[...MET2,['Natural oak','#c39a68'],['Walnut','#5f412c']],bfan:[...MET2,['Natural oak','#c39a68'],['Walnut','#5f412c']],fman:[...CAB.slice(0,1),...CAB.slice(2,5),['Dark walnut','#543a29'],['Black','#26282a']]};
+const TILEF=[['White tile','#eeeeea'],['Cream tile','#ddd3c0'],['Light gray tile','#b9bcbb'],['Slate tile','#666c6e'],['Black tile','#2c2d2f'],['Marble tile','#e3e4e4'],['Terracotta tile','#b0714f']],CARPET=[['Oatmeal carpet','#cfc4b2'],['Gray carpet','#a3a29f']];
+for(const p of['lfloor','efloor'])PAL[p]=FLOOR;for(const p of['pfloor','bfloor','ofloor','clfloor'])PAL[p]=[...FLOOR.slice(0,5),...CARPET,FLOOR[7]];for(const p of['pbfloor','hbfloor','lafloor'])PAL[p]=[...TILEF,FLOOR[0],FLOOR[4]];
+for(const p of['swall','sfloor','htile','fsur'])PAL[p]=[...TILEF.slice(0,6),['Sage tile','#a3b19a'],['Blue tile','#6d91a5'],TILEF[6]];
+// Plainer names for the walkthrough, where "Living / great room" alone would not say it means the floor.
+const TNAME={wall:'Walls',awall:'Bedroom walls',ceil:'Ceiling',itrim:'Trim',idoor:'Inside doors',knob:'Door handles',lfloor:'Living room floor',floor:'Kitchen and dining floor',efloor:'Entry and hall floor',pfloor:'Primary bedroom floor',bfloor:'Bedroom 2 floor',ofloor:'Bedroom 3 and study floor',pbfloor:'Primary bath floor',hbfloor:'Hall bath floor',lafloor:'Laundry floor',clfloor:'Closet and pantry floor',cab:'Kitchen cabinets',island:'Island',pull:'Cabinet pulls',ctop:'Countertop',itop:'Island top',splash:'Backsplash',grout:'Grout',faucet:'Faucet',bcab:'Built-in cabinets',fsur:'Fireplace tile',fman:'Mantel',lcab:'Laundry cabinets',lctop:'Laundry top',shelf:'Shelves',pvan:'Vanity',pctop:'Vanity top',pfaucet:'Faucets and shower trim',swall:'Shower tile',sfloor:'Shower floor',hvan:'Vanity',hctop:'Vanity top',hfaucet:'Faucets and tub trim',htile:'Tub tile',lfan:'Ceiling fan',bfan:'Ceiling fan',iframe:'Window frames',french:'Patio doors',door:'Front door'};
+const tname=p=>tourNow().v===2&&TNAME[p]||short(BYPART[p].label);
+const EXTP=['roof','siding','trim','door','wframe','column','gutter','down','fascia','drip','pceil','cport','pframe','french','sdoor'],SCENE={get ext(){return S?.house?S.house.view.meta.parts.filter(p=>BYPART[p]):EXTP},kit:['cab','island','ctop','itop','splash','grout','wall','ceil','floor','itrim','iframe','hood','range','fridge','pendant','pull','faucet']};
 const BYPART=Object.fromEntries(ITEMS.filter(i=>i.part).map(i=>[i.part,i]));
 
 const S={open:new Set(['std']),oth:'',house:null,hk:false,tab:'',plans:[],angle:0,notes:{},jobs:{},items:{},job:null,view:'house',scene:'ext',part:'roof',area:'ext',q:'',stat:'all',ready:false};
@@ -367,13 +374,13 @@ function insideText(){const I=IN(),out=[J().name+' inside, for a 3D walkthrough'
 let tour=null,tourOf=null;
 const tourNow=()=>S.house?.tour;
 function endTour(){tour?.close();tour=tourOf=null;if($('tfull').open)$('tfull').close()}
-const TPART=()=>tourNow().parts.filter(p=>BYPART[p]);
+const TPART=()=>{const t=tourNow(),s=t.v===2&&(tour?.stop||t.stops[0]).see;return(s?.length?s:t.parts).filter(p=>BYPART[p])};
 function tourHTML(){return `<div id="tslot"></div><div class="w trooms"><div class="chips" id="trooms" role="group" aria-label="Rooms"></div><div id="ttray"></div></div>`}
 function tourRooms(room){const e=$('trooms');if(!e||!tour)return;const r=[...new Map(tourNow().stops.map(s=>[s.room,s.id]).reverse()).entries()].reverse();e.innerHTML=r.map(([n,id])=>`<button data-troom="${id}" aria-pressed="${n===room}">${esc(n)}</button>`).join('')}
 function tourTray(){const e=$('ttray');if(!e)return;const P=TPART();if(!P.includes(S.tpart))S.tpart=P[0];if(!P.length)return;const x=e.querySelector('.chips')?.scrollLeft||0,it=BYPART[S.tpart],v=get(it.id);
-  e.innerHTML=`<div class="chips" role="group" aria-label="What to color">${P.map(p=>`<button data-tpart="${p}" aria-pressed="${p===S.tpart}"><span class="dot" style="background:${hexok(get(BYPART[p].id).color)||'transparent'}"></span>${esc(short(BYPART[p].label))}</button>`).join('')}</div>${GUEST&&stat(it.id)==='ordered'?'<p class="small">Already ordered. Call your builder if you need to change it.</p>':`<div class="sw">${(PAL[S.tpart]||METAL).map(([n,c])=>`<button data-color="${c}" data-n="${n}" data-id="${it.id}" aria-pressed="${v.color===c}"><i style="background:${c}"></i>${n}</button>`).join('')}</div>`}<p class="small" style="margin-top:12px">Drag to look around. Tap a circle to walk there. This is a computer rendering made from the plans and the Inside sheet, so build from the plans. Furniture and tools are only for looks.</p>`;e.querySelector('.chips').scrollLeft=x}
+  e.innerHTML=`<div class="chips" role="group" aria-label="What to color">${P.map(p=>`<button data-tpart="${p}" aria-pressed="${p===S.tpart}"><span class="dot" style="background:${hexok(get(BYPART[p].id).color)||'transparent'}"></span>${esc(tname(p))}</button>`).join('')}</div>${GUEST&&stat(it.id)==='ordered'?'<p class="small">Already ordered. Call your builder if you need to change it.</p>':`<div class="sw">${(PAL[S.tpart]||METAL).map(([n,c])=>`<button data-color="${c}" data-n="${n}" data-id="${it.id}" aria-pressed="${v.color===c}"><i style="background:${c}"></i>${n}</button>`).join('')}${v.color?`<button data-color="" data-id="${it.id}"><i style="background:linear-gradient(to top right,transparent 48%,var(--red) 48% 52%,transparent 52%)"></i>Clear</button>`:''}</div>`}<p class="small" style="margin-top:12px">Drag to look around. Tap a circle to walk there. ${tourNow().v===2?'The list shows what you can color from this spot. Parts with no color yet show in white. This is a computer rendering, so build from the plans.':'This is a computer rendering made from the plans and the Inside sheet, so build from the plans. Furniture and tools are only for looks.'}</p>`;e.querySelector('.chips').scrollLeft=x}
 // The view is kept between redraws, so it never reloads or loses its place.
-function showTour(){const h=S.house;if(!h?.tour||!$('tslot'))return;if(tourOf!==h){endTour();tourOf=h;tour=new Tour(h.tour,{choices:()=>{const o={};for(const p of TPART()){const c=hexok(get(BYPART[p].id).color);if(c)o[p]=[c]}return o},onstop:r=>{S.troom=r;tourRooms(r)},full:()=>{const d=$('tfull');if(d.open)return d.close();$('tfslot').append(tour.el);tour.el.querySelector('.full').textContent='Close';d.showModal();tour.draw()}});S.troom=h.tour.stops[0].room}
+function showTour(){const h=S.house;if(!h?.tour||!$('tslot'))return;if(tourOf!==h){endTour();tourOf=h;tour=new Tour(h.tour,{choices:()=>{const o={};for(const p of tourNow().parts){if(!BYPART[p])continue;const c=hexok(get(BYPART[p].id).color),n=NAMES.get(p+c)||'';if(c)o[p]=[c,kindOf(p,n),n]}return o},onstop:s=>{S.troom=s.room;tourRooms(s.room);tourTray()},full:()=>{const d=$('tfull');if(d.open)return d.close();$('tfslot').append(tour.el);tour.el.querySelector('.full').textContent='Close';d.showModal();tour.draw()}});S.troom=h.tour.stops[0].room}
   if(!$('tfull').open){$('tslot').append(tour.el);tour.color()}tourRooms(S.troom);tourTray()}
 $('tfull').addEventListener('close',()=>{if(!tour)return;tour.el.querySelector('.full').textContent='Full screen';if($('tslot'))$('tslot').append(tour.el);tour.draw()});
 /* ---------- views ---------- */

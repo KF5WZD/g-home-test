@@ -1,0 +1,17 @@
+Gill Home Construction 1.11.0
+
+STATUS: for testing only. Upload to g-home-test, not g-home, until it is approved.
+
+What's new
+- The walkthrough can now cover a whole house, with finishes changed room by room: floors, cabinets, countertops, backsplash, shower and tub tile, vanities, built-ins, fireplace, inside doors, handles, faucets, appliances and ceiling fans.
+- The list under the picture shows only what you can color from the spot where you are standing.
+- Anything not picked yet shows in white. Clear puts a part back to white.
+- Outside, a job's own house now lists only the parts that house has. Stone, shutters and garage doors can be colored too.
+- Four new lines in Selections: stone or brick color, shutter color, garage door color, and living room built-in cabinets. Set them to N/A on a job that does not have them.
+- Older 3D house files, saved jobs and customer links work as before.
+
+Files to upload
+- Coming from 1.10.0: index.html, tour.js, render.js, schedule.js, sw.js, README.md, RELEASE-1.11.0.txt.
+- Coming from 1.6.0: every file in this folder.
+
+Never upload customer plans, 3D house files, saved job files, setup keys or customer links to GitHub. Both repositories are public.
