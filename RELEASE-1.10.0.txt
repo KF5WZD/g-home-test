@@ -1,0 +1,16 @@
+Gill Home Construction 1.10.0
+
+STATUS: for testing only. Upload to g-home-test, not g-home, until it is approved.
+
+What's new
+- Walk through the inside in 3D, on House > Inside, when the job's 3D house file has a walkthrough in it.
+- Drag to look around. Tap a circle to walk there, or tap a room name. Full screen lets you look up and down too.
+- Change the wall, ceiling, trim and window frame colors and see them right away. They are the same choices as in Selections.
+- Customers with a link can walk through too. They do not see the Inside sheet.
+- Jobs without a walkthrough work as before.
+
+Files to upload
+- Coming from 1.6.0: every file in this folder.
+- Coming from 1.9.0: index.html, tour.js (new), render.js, sw.js, README.md, RELEASE-1.10.0.txt.
+
+Never upload customer plans, 3D house files, saved job files, setup keys or customer links to GitHub. Both repositories are public.

@@ -20,6 +20,7 @@ Live site, once GitHub Pages is on: https://kf5wzd.github.io/g-home/
 | `house360-b*` | What is behind the gutters, downspouts and patio screens, for when they are set to N/A. |
 | `render-kitchen-*.bin` | The example kitchen without the items that can be set to N/A. |
 | `plans.js`, `pdf-*.mjs`, `PDFJS-LICENSE.txt` | House plan uploads and the PDF reader. |
+| `tour.js` | The walkthrough of the inside, for house files that include one. |
 | `store.js` | Saves jobs in the browser. |
 | `share.js` | Locks and sends what a customer link needs. |
 | `sw.js` | Offline support. |
