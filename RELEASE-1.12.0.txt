@@ -1,0 +1,18 @@
+Gill Home Construction 1.12.0
+
+STATUS: for testing only. Upload to g-home-test, not g-home, until it is approved.
+
+What's new
+- A customer link now needs only one thing: the job's 3D house. The floor plan, elevations, siding, roof and window type are no longer required first.
+- Customers pick the siding, roof and window types themselves by tapping one or typing their own. The picture keeps the type drawn on the plans.
+- A customer whose own kitchen is in the walkthrough no longer sees the example kitchen.
+- Customers see a short line telling them where to walk through and where to choose.
+- Links already sent keep working.
+
+Files to upload
+- Coming from 1.11.0: index.html, sw.js, RELEASE-1.12.0.txt.
+- Coming from an older version: every file in this folder.
+
+To go back: upload index.html and sw.js from the 1.11.0 zip. Jobs, choices and links are kept.
+
+Never upload customer plans, 3D house files, saved job files, setup keys or customer links to GitHub. Both repositories are public.
