@@ -66,7 +66,7 @@ class Tour{
   // Where the circle for the next spot goes: the spot itself, or the doorway on the way there.
   way(id){return this.stop.via?.[id]||this.t.stops.find(x=>x.id===id).at}
   // How much is in view: wide screens are set by their width, tall ones by their height.
-  view(){const w=this.el.clientWidth||1,h=this.el.clientHeight||1,t=Math.tan((w>h?.74:.72))/this.zoom;return w>h?[t,t*h/w,w,h]:[t*w/h,t,w,h]}
+  view(){const w=this.el.clientWidth||1,h=this.el.clientHeight||1,t=Math.tan((w>h?.84:.81))/this.zoom;return w>h?[t,t*h/w,w,h]:[t*w/h,t,w,h]}
   draw(){if(this.fr)return;this.fr=requestAnimationFrame(()=>{this.fr=0;const gl=this.gl;if(!gl||!this.ready||!this.el.isConnected)return;const [fx,fy,w,h]=this.view(),r=Math.min(devicePixelRatio||1,3),W=Math.round(w*r),H=Math.round(h*r);if(this.cv.width!==W||this.cv.height!==H){this.cv.width=W;this.cv.height=H}
     gl.viewport(0,0,W,H);gl.uniform2f(this.u('f'),fx,fy);gl.uniform1f(this.u('yaw'),this.yaw);gl.uniform1f(this.u('pitch'),this.pitch);gl.drawArrays(gl.TRIANGLES,0,3);this.place(fx,fy,w,h)})}
   spots(){this.sp.innerHTML=this.stop.to.map(i=>{const s=this.t.stops.find(x=>x.id===i),other=s.room!==this.stop.room;return `<button data-to="${i}" aria-label="Walk to ${other?'the '+esc_(s.room):'the next spot'}"><i></i>${other?`<span>${esc_(s.room)}</span>`:''}</button>`}).join('');this.draw()}

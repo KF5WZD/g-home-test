@@ -1,0 +1,18 @@
+Gill Home Construction 1.13.0
+
+STATUS: for testing only. Upload to g-home-test, not g-home, until it is approved.
+
+What's new
+- The inside no longer asks for answers first. If the job's 3D house has its inside built, the walkthrough shows right away and goes along in the customer's link.
+- The old questions are still there as optional notes for whoever builds the 3D.
+- The share box now says whether the link includes the inside or only the outside.
+- The walkthrough view is a little wider, so rooms look less zoomed in.
+- Links already sent keep working.
+
+Files to upload
+- Coming from 1.12.0: index.html, tour.js, sw.js, RELEASE-1.13.0.txt.
+- Coming from an older version: every file in this folder.
+
+To go back: upload index.html, tour.js and sw.js from the 1.12.0 zip. Jobs, choices and links are kept.
+
+Never upload customer plans, 3D house files, saved job files, setup keys or customer links to GitHub. Both repositories are public.
